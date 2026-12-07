@@ -1,0 +1,2293 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git-started · Git & GitHub</title>
+<meta name="description" content="Git ve GitHub'a adım adım giriş: projeni yükle, hocana teslim et, ekipçe çalış. / A step-by-step Git & GitHub guide for students.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ccircle cx='10' cy='9' r='3' fill='white'/%3E%3Ccircle cx='10' cy='23' r='3' fill='white'/%3E%3Ccircle cx='22' cy='14' r='3' fill='white'/%3E%3Cpath d='M10 12v8M22 17c0 4-6 3-10 5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f7f8fa; --surface:#ffffff; --surface-2:#f1f3f6; --border:#dde1e7;
+  --text:#1b1f24; --muted:#5b6470; --accent:#2563eb; --accent-soft:#e6eeff; --accent-text:#1d4ed8;
+  --code-bg:#f3f5f8; --code-text:#1b1f24; --cm:#6b7280; --ph-bg:#fff1c2; --ph-text:#7a4b00;
+  --ok:#15803d; --ok-bg:#ecfdf3; --ok-border:#a7e3be;
+  --warn:#b45309; --warn-bg:#fff7eb; --warn-border:#f6cf94;
+  --danger:#b91c1c; --danger-bg:#fef2f2; --danger-border:#f5b5b5;
+  --tip:#1d4ed8; --tip-bg:#eff5ff; --tip-border:#bcd2fb;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --top-h:56px; --side-w:290px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1216; --surface:#161a20; --surface-2:#1c2129; --border:#2a313b;
+    --text:#e6e9ee; --muted:#9aa4b2; --accent:#6f9bff; --accent-soft:#1b2a4a; --accent-text:#9dbbff;
+    --code-bg:#0b0e12; --code-text:#e6e9ee; --cm:#8b95a3; --ph-bg:#4a3a10; --ph-text:#ffd87a;
+    --ok:#4ade80; --ok-bg:#0f2418; --ok-border:#1f5a35;
+    --warn:#fbbf24; --warn-bg:#2a1f0c; --warn-border:#6b4a12;
+    --danger:#f87171; --danger-bg:#2a1214; --danger-border:#6b2125;
+    --tip:#93b4ff; --tip-bg:#121d33; --tip-border:#2a3f6b;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --surface:#161a20; --surface-2:#1c2129; --border:#2a313b;
+  --text:#e6e9ee; --muted:#9aa4b2; --accent:#6f9bff; --accent-soft:#1b2a4a; --accent-text:#9dbbff;
+  --code-bg:#0b0e12; --code-text:#e6e9ee; --cm:#8b95a3; --ph-bg:#4a3a10; --ph-text:#ffd87a;
+  --ok:#4ade80; --ok-bg:#0f2418; --ok-border:#1f5a35;
+  --warn:#fbbf24; --warn-bg:#2a1f0c; --warn-border:#6b4a12;
+  --danger:#f87171; --danger-bg:#2a1214; --danger-border:#6b2125;
+  --tip:#93b4ff; --tip-bg:#121d33; --tip-border:#2a3f6b;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent-text)}
+code,pre,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+:not(pre)>code{background:var(--surface-2);border:1px solid var(--border);border-radius:5px;padding:.05em .35em;font-size:.9em;overflow-wrap:anywhere}
+kbd{background:var(--surface);border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:0 .35em;font-size:.85em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--top-h);z-index:30;display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.menu-btn{display:none;border:1px solid var(--border);background:var(--surface);border-radius:8px;width:38px;height:38px;cursor:pointer;font-size:18px;line-height:1}
+.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--text);min-width:0}
+.brand b{font-size:18px;letter-spacing:-.01em}
+.brand span{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spacer{flex:1}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.seg button{border:0;background:transparent;padding:6px 10px;cursor:pointer;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.icon-btn{border:1px solid var(--border);background:var(--surface);border-radius:8px;height:34px;min-width:34px;padding:0 8px;cursor:pointer;font-size:15px}
+.topbar .bar{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:transparent}
+.topbar .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+
+/* ---------- layout ---------- */
+.layout{display:flex;padding-top:var(--top-h);min-height:100vh}
+.sidebar{position:sticky;top:var(--top-h);align-self:flex-start;width:var(--side-w);flex:0 0 var(--side-w);height:calc(100vh - var(--top-h));overflow-y:auto;border-right:1px solid var(--border);background:var(--surface);padding:16px 12px 32px}
+.progress-box{padding:4px 8px 14px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.progress-box .label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+.progress-track{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;border:1px solid var(--border)}
+.progress-track i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.nav-group{margin:14px 0 4px}
+.nav-group-title{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:4px 8px}
+.nav-item{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--text);font-size:14.5px;line-height:1.4}
+.nav-item:hover{background:var(--surface-2)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.nav-item .num{flex:0 0 2.4em;color:var(--muted);font-variant-numeric:tabular-nums}
+.nav-item.active .num{color:inherit}
+.nav-item .tick{margin-left:auto;color:var(--ok);font-weight:700;visibility:hidden}
+.nav-item.done .tick{visibility:visible}
+.reset-btn{margin:18px 8px 0;border:1px solid var(--border);background:transparent;border-radius:8px;padding:6px 10px;font-size:13px;color:var(--muted);cursor:pointer}
+.reset-btn:hover{color:var(--danger);border-color:var(--danger-border)}
+.storage-warn{margin:10px 8px 0;font-size:12.5px;color:var(--warn)}
+.overlay{display:none}
+
+main{flex:1;min-width:0;padding:28px 16px 80px}
+.content{max-width:820px;margin:0 auto}
+
+/* ---------- step ---------- */
+.eyebrow{font-size:13px;font-weight:600;color:var(--accent-text);text-transform:uppercase;letter-spacing:.05em}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.2;margin:6px 0 18px;letter-spacing:-.02em}
+h2{font-size:20px;margin:30px 0 10px;line-height:1.3}
+h3{font-size:17px;margin:24px 0 8px}
+p{margin:10px 0}
+ul,ol{padding-left:1.4em;margin:10px 0}
+li{margin:4px 0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);margin:16px 0}
+.why{font-size:17px}
+.terms{background:var(--surface-2);border:1px dashed var(--border);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:15px}
+.terms .t-title{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
+.terms dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.terms dt{font-weight:700}
+.terms dd{margin:0}
+@media (max-width:560px){.terms dl{grid-template-columns:1fr}.terms dd{margin-bottom:6px}}
+
+.code-wrap{margin:14px 0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-bottom:1px solid var(--border);background:var(--surface-2);min-height:42px}
+.code-head .lbl{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-tabs{display:inline-flex;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:2px}
+.os-tabs button{border:0;background:transparent;border-radius:5px;padding:3px 10px;font-size:13px;cursor:pointer;color:var(--muted)}
+.os-tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+.copy-btn{margin-left:auto;border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:4px 12px;font-size:13px;cursor:pointer;font-weight:600}
+.copy-btn:hover{border-color:var(--accent)}
+.copy-btn.ok{color:var(--ok);border-color:var(--ok-border)}
+pre{margin:0;padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.55;color:var(--code-text);tab-size:4}
+pre .cm{color:var(--cm);font-style:italic}
+pre .ph{background:var(--ph-bg);color:var(--ph-text);border-radius:3px;padding:0 2px}
+pre .add{color:var(--ok)} pre .del{color:var(--danger)}
+
+.box{border:1px solid;border-radius:10px;padding:12px 16px;margin:16px 0}
+.box>.box-title{font-weight:700;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.box pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;margin:8px 0;font-size:13.5px}
+.box.expected{background:var(--ok-bg);border-color:var(--ok-border)} .box.expected>.box-title{color:var(--ok)}
+.box.errors{background:var(--warn-bg);border-color:var(--warn-border)} .box.errors>.box-title{color:var(--warn)}
+.box.tip{background:var(--tip-bg);border-color:var(--tip-border)} .box.tip>.box-title{color:var(--tip)}
+.box.warn{background:var(--warn-bg);border-color:var(--warn-border)} .box.warn>.box-title{color:var(--warn)}
+.box.danger{background:var(--danger-bg);border-color:var(--danger-border)} .box.danger>.box-title{color:var(--danger)}
+.box .code-wrap{background:var(--code-bg)}
+.err{border-top:1px solid var(--warn-border);padding:10px 0 4px}
+.err:first-of-type{border-top:0;padding-top:2px}
+.err .e-msg{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.err .e-q{font-weight:600}
+.err p{margin:4px 0}
+
+details.alt{border:1px solid var(--border);border-radius:10px;background:var(--surface);margin:16px 0}
+details.alt>summary{cursor:pointer;padding:12px 16px;font-weight:600}
+details.alt>div{padding:0 16px 8px}
+
+.checklist{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:26px 0 12px}
+.checklist h2{margin:0 0 8px;font-size:17px}
+.checklist label{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-radius:6px;cursor:pointer}
+.checklist label:hover{background:var(--surface-2)}
+.checklist input{width:20px;height:20px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--accent);cursor:pointer}
+.checklist input:checked+span{color:var(--muted);text-decoration:line-through}
+.done-banner{display:none;background:var(--ok-bg);border:1px solid var(--ok-border);color:var(--ok);border-radius:10px;padding:10px 14px;font-weight:700;margin:12px 0}
+.done-banner.show{display:block}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
+.pager a{flex:1;max-width:48%;display:block;text-decoration:none;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:10px 14px;color:var(--text)}
+.pager a:hover{border-color:var(--accent)}
+.pager a small{display:block;color:var(--muted);font-size:12.5px}
+.pager .next{margin-left:auto;text-align:right}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--border)}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+td code{white-space:nowrap}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.table-wrap table{margin:0}
+.table-wrap tr:last-child td{border-bottom:0}
+
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flow span{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:14.5px}
+.flow b{color:var(--muted)}
+.flow span.k{background:var(--accent-soft);border-color:transparent;color:var(--accent-text);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+
+.session-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.session-cards a{display:block;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.session-cards a:hover{border-color:var(--accent)}
+.session-cards b{display:block;margin-bottom:2px}
+.session-cards small{color:var(--muted)}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border:0;border-radius:9px;padding:10px 18px;font-weight:700;cursor:pointer}
+.ph-inline{background:var(--ph-bg);color:var(--ph-text);border-radius:3px;padding:0 3px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+
+/* ---------- mobile ---------- */
+@media (max-width:900px){
+  .menu-btn{display:inline-block}
+  .sidebar{position:fixed;left:0;top:var(--top-h);z-index:25;transform:translateX(-100%);transition:transform .2s;box-shadow:0 10px 30px rgba(0,0,0,.25);width:min(86vw,var(--side-w))}
+  body.nav-open .sidebar{transform:none}
+  body.nav-open .overlay{display:block;position:fixed;inset:var(--top-h) 0 0 0;background:rgba(0,0,0,.35);z-index:20}
+  main{padding-top:20px}
+}
+@media (max-width:560px){
+  .topbar{gap:6px;padding:0 10px}
+  .brand span{display:none}
+  .brand b{font-size:16px;white-space:nowrap}
+  .seg button{padding:6px 7px;font-size:13px}
+  .icon-btn{min-width:32px;padding:0 6px}
+  .pager a{max-width:none}
+  .pager{flex-direction:column}
+  .pager .next{margin-left:0}
+  pre{font-size:13px}
+}
+@media (max-width:400px){ .brand{display:none} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- print ---------- */
+@media print{
+  .topbar,.sidebar,.overlay,.pager,.copy-btn,.no-print,.checklist,.done-banner{display:none!important}
+  .layout{padding:0}
+  main{padding:0}
+  body{background:#fff;color:#000;font-size:12px}
+  .table-wrap{border:0;overflow:visible}
+  th,td{padding:4px 6px;border-bottom:1px solid #ccc}
+  td code{white-space:normal;background:none;border:0;padding:0}
+  h1{font-size:20px;margin:0 0 8px}
+  h2{font-size:14px;margin:12px 0 4px;break-after:avoid}
+  tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false" aria-label="Menu">☰</button>
+  <a class="brand" href="#start"><b>git-started</b><span data-i18n="tagline"></span></a>
+  <div class="spacer"></div>
+  <div class="seg" role="group" id="osSeg" aria-label="OS">
+    <button data-set-os="win">Windows</button><button data-set-os="mac">Mac</button>
+  </div>
+  <div class="seg" role="group" id="langSeg" aria-label="Language">
+    <button data-set-lang="tr">TR</button><button data-set-lang="en">EN</button>
+  </div>
+  <button class="icon-btn" id="themeBtn" aria-label="Theme"></button>
+  <div class="bar"><i id="topBar"></i></div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <main id="main"><div class="content" id="content"></div></main>
+</div>
+
+<script>
+"use strict";
+/* =========================================================
+   Yardımcılar / helpers
+   ========================================================= */
+const t = (tr, en) => ({ tr, en });
+const P = (tr, en) => ({ type: "p", text: t(tr, en) });
+const H = (tr, en) => ({ type: "h3", text: t(tr, en) });
+const N = (kind, title, tr, en) => ({ type: "note", kind, title, text: t(tr, en) });
+const UL = (...items) => ({ type: "ul", items });
+const OL = (...items) => ({ type: "ol", items });
+const C = (code, opts = {}) => ({ type: "code", code, ...opts });
+const OS = (win, mac, opts = {}) => ({ type: "code", win, mac, ...opts });
+const OSP = (win, mac) => ({ type: "osp", win, mac });
+const DET = (title, blocks) => ({ type: "details", title, blocks });
+const TABLE = (head, rows) => ({ type: "table", head, rows });
+const HTML = (tr, en) => ({ type: "html", html: t(tr, en) });
+
+/* =========================================================
+   Arayüz metinleri / UI strings
+   ========================================================= */
+const UI = {
+  tagline: t("Git & GitHub rehberi", "Git & GitHub guide"),
+  session: t("Oturum", "Session"),
+  step: t("Adım", "Step"),
+  why: t("Ne yapıyoruz, neden?", "What are we doing, and why?"),
+  terms: t("Yeni kelimeler", "New words"),
+  expected: t("Beklenen çıktı", "Expected output"),
+  errors: t("Hata alırsan", "If you get an error"),
+  checklist: t("Adım sonu kontrol listesi", "End-of-step checklist"),
+  copy: t("Kopyala", "Copy"),
+  copied: t("Kopyalandı ✓", "Copied ✓"),
+  copyFail: t("Seçip kopyala", "Select & copy"),
+  prev: t("Önceki", "Previous"),
+  next: t("Sonraki", "Next"),
+  progress: t("İlerleme", "Progress"),
+  stepsDone: t("adım", "steps"),
+  done: t("Bu adım tamam! 🎉 Sonrakine geçebilirsin.", "Step complete! 🎉 On to the next one."),
+  reset: t("İlerlemeyi sıfırla", "Reset progress"),
+  resetConfirm: t("Tüm tikler silinsin mi?", "Clear all checkmarks?"),
+  extras: t("Ekler", "Extras"),
+  start: t("Başlamadan önce", "Before you start"),
+  cheatsheet: t("Komut özeti", "Command cheat sheet"),
+  faq: t("SSS & hata sözlüğü", "FAQ & error dictionary"),
+  glossary: t("Sözlük", "Glossary"),
+  print: t("🖨️ Yazdır", "🖨️ Print"),
+  storageWarn: t("İlerleme bu tarayıcıda kaydedilemiyor (gizli pencere olabilir). Sayfa yine de çalışır.", "Progress can't be saved in this browser (private window?). The page still works."),
+  themeAuto: t("Tema: sistem", "Theme: system"),
+  themeLight: t("Tema: açık", "Theme: light"),
+  themeDark: t("Tema: koyu", "Theme: dark"),
+  menu: t("Menü", "Menu"),
+  begin: t("Başla →", "Start →"),
+  extrasEyebrow: t("Ek", "Extra"),
+};
+
+const SESSIONS = [
+  { n: 1, title: t("İlk yükleme", "First upload"), dur: t("~2 saat", "~2 hours") },
+  { n: 2, title: t("Günlük kullanım", "Everyday use"), dur: t("~1 saat", "~1 hour") },
+  { n: 3, title: t("Ekip çalışması", "Teamwork"), dur: t("~1,5 saat", "~1.5 hours") },
+];
+
+/* =========================================================
+   İÇERİK / CONTENT
+   Kod içindeki BÜYÜK_HARF_ALT_ÇİZGİ kelimeler otomatik vurgulanır
+   (öğrencinin kendi bilgisiyle değiştirmesi gereken yerler).
+   ========================================================= */
+const STEPS = [
+/* ---------------- OTURUM 1 ---------------- */
+{
+  id: "1-1", s: 1,
+  title: t("Git neden gerekli?", "Why do we need Git?"),
+  terms: [
+    ["Git", t("Dosyalarının geçmişini kaydeden ücretsiz bir program. Bilgisayarında çalışır.", "A free program that records the history of your files. Runs on your computer.")],
+    ["GitHub", t("Git projelerini internette saklayan ve paylaşmayı sağlayan web sitesi.", "A website that stores Git projects online and lets you share them.")],
+    ["commit", t("Projenin o anki halinin kaydı; bir “kayıt noktası”.", "A saved snapshot of your project at a moment; a “save point”.")],
+  ],
+  why: t(
+    "Proje klasörün muhtemelen böyle görünüyor: <code>analiz.py</code>, <code>analiz_son.py</code>, <code>analiz_son_v2.py</code>, <code>analiz_FINAL_gercekten.py</code>… Hangisi doğru, ne değişti, kim değiştirdi? Git bu karmaşayı bitirir: tek dosya tutarsın, her önemli anı bir <b>commit</b> olarak kaydedersin.",
+    "Your project folder probably looks like this: <code>analysis.py</code>, <code>analysis_final.py</code>, <code>analysis_final_v2.py</code>, <code>analysis_FINAL_really.py</code>… Which one is right, what changed, who changed it? Git ends this mess: you keep one file and save every important moment as a <b>commit</b>."
+  ),
+  body: [
+    H("Git olmadan / Git ile", "Without Git / With Git"),
+    C(t(
+`proje/
+├── analiz.py
+├── analiz_son.py
+├── analiz_son_v2.py
+├── analiz_son_v3_ayse_duzeltti.py
+└── analiz_FINAL_gercekten_son.py   ← hangisi?!`,
+`project/
+├── analysis.py
+├── analysis_final.py
+├── analysis_final_v2.py
+├── analysis_final_v3_fixed_by_ayse.py
+└── analysis_FINAL_really_final.py   ← which one?!`), { copy: false, plain: true, label: t("Git olmadan", "Without Git") }),
+    C(t(
+`proje/
+└── analiz.py          ← her zaman tek dosya
+
+git log --oneline
+a91c2e4 Grafik başlıklarını düzelt (Ayşe)
+7d03b1f GC oranı hesaplamasını ekle (Mehmet)
+3f2a91c İlk commit: proje dosyaları`,
+`project/
+└── analysis.py        ← always one file
+
+git log --oneline
+a91c2e4 Fix plot titles (Ayşe)
+7d03b1f Add GC content calculation (Mehmet)
+3f2a91c First commit: project files`), { copy: false, plain: true, label: t("Git ile", "With Git") }),
+    P("Git'i kodun için bir <b>laboratuvar defteri</b> gibi düşün: her deneyin tarihi, ne değiştiği ve neden yapıldığı yazılı. Bir şey bozulursa eski bir sayfaya dönebilirsin.",
+      "Think of Git as a <b>lab notebook</b> for your code: every experiment has a date, what changed and why. If something breaks, you can go back to an earlier page."),
+    TABLE([t("", ""), t("Git", "Git"), t("GitHub", "GitHub")], [
+      [t("Nedir?", "What is it?"), t("Bilgisayarındaki program", "A program on your computer"), t("Web sitesi (github.com)", "A website (github.com)")],
+      [t("Ne yapar?", "What does it do?"), t("Geçmişi kaydeder", "Records history"), t("Projeyi internette saklar, paylaştırır", "Stores the project online, enables sharing")],
+      [t("İnternet gerekir mi?", "Needs internet?"), t("Hayır", "No"), t("Evet", "Yes")],
+    ]),
+    P("Bu rehberin ana hedefi: <b>projeni GitHub'a yükle ve hocana teslim et.</b> Oturum 1 sonunda bunu yapmış olacaksın.",
+      "The main goal of this guide: <b>upload your project to GitHub and submit it to your instructor.</b> By the end of Session 1 you'll have done it."),
+  ],
+  expected: { text: t("Bu adımda komut yok. Sonunda Git ile GitHub arasındaki farkı tek cümleyle söyleyebilmelisin.", "No commands in this step. You should be able to explain the difference between Git and GitHub in one sentence.") },
+  errors: [
+    { q: t("“Git ve GitHub aynı şey değil mi?”", "“Aren't Git and GitHub the same thing?”"), a: t("Hayır. Git = kayıt programı (bilgisayarında). GitHub = o kayıtları internette tutan yer. Git'i GitHub olmadan da kullanabilirsin, ama teslim için ikisi birlikte gerekir.", "No. Git = the recording program (on your computer). GitHub = the place that keeps those records online. You can use Git without GitHub, but for submissions you need both.") },
+  ],
+  check: [
+    t("Git ile GitHub'ın farkını anladım.", "I understand the difference between Git and GitHub."),
+    t("Commit'in bir “kayıt noktası” olduğunu anladım.", "I understand a commit is a “save point”."),
+  ],
+},
+{
+  id: "1-2", s: 1,
+  title: t("GitHub hesabı açma", "Create a GitHub account"),
+  terms: [
+    ["username", t("GitHub kullanıcı adın. Proje adreslerinde görünür: github.com/<b>kullanici-adin</b>", "Your GitHub username. It appears in project addresses: github.com/<b>your-username</b>")],
+    ["2FA", t("İki adımlı doğrulama: şifreye ek olarak telefonundan bir kod.", "Two-factor authentication: a code from your phone in addition to your password.")],
+  ],
+  why: t("Projeni saklayacağın ve hocanla paylaşacağın yer GitHub. Hesap ücretsiz. Kullanıcı adın ileride CV'nde de görüneceği için ciddi bir şey seç.",
+         "GitHub is where you'll store your project and share it with your instructor. It's free. Your username may end up on your CV, so pick something professional."),
+  body: [
+    OL(
+      t("<a href=\"https://github.com/signup\" target=\"_blank\" rel=\"noopener\">github.com/signup</a> adresine git.", "Go to <a href=\"https://github.com/signup\" target=\"_blank\" rel=\"noopener\">github.com/signup</a>."),
+      t("E-posta: uzun süre kullanacağın bir adres seç. (Okul e-postasını sonradan ikinci adres olarak ekleyebilirsin.)", "Email: choose an address you'll keep for a long time. (You can add your school email later as a second address.)"),
+      t("Şifre: güçlü ve başka yerde kullanmadığın bir şifre.", "Password: strong and not reused anywhere else."),
+      t("Kullanıcı adı: ör. <code>ayse-yilmaz</code>, <code>ayilmaz-bio</code>. Boşluk ve Türkçe karakter kullanılamaz.", "Username: e.g. <code>ayse-yilmaz</code>, <code>ayilmaz-bio</code>. No spaces or special characters."),
+      t("E-postana gelen kodla hesabını doğrula.", "Verify your account with the code sent to your email."),
+      t("GitHub senden <b>2FA</b> açmanı isteyecek: telefonuna bir doğrulayıcı uygulama (Google Authenticator, Microsoft Authenticator vb.) kur ve QR kodu okut. Verilen <b>kurtarma kodlarını (recovery codes)</b> indirip güvenli bir yere kaydet.", "GitHub will ask you to enable <b>2FA</b>: install an authenticator app (Google Authenticator, Microsoft Authenticator, etc.) and scan the QR code. Download the <b>recovery codes</b> and keep them somewhere safe."),
+    ),
+    N("tip", t("💡 Öğrenci misin?", "💡 Student?"),
+      "<a href=\"https://education.github.com/pack\" target=\"_blank\" rel=\"noopener\">GitHub Student Developer Pack</a> ile okul e-postanı doğrulayarak ücretsiz ek özellikler alabilirsin. Bu ders için zorunlu değil.",
+      "With the <a href=\"https://education.github.com/pack\" target=\"_blank\" rel=\"noopener\">GitHub Student Developer Pack</a> you get extra features for free by verifying your school email. Not required for this course."),
+  ],
+  expected: { text: t("github.com'a girince sağ üstte profil resmin görünür. <code>github.com/KULLANICI_ADIN</code> adresi profilini açar.", "When you open github.com you see your avatar at the top right. <code>github.com/YOUR_USERNAME</code> opens your profile.") },
+  errors: [
+    { q: t("Doğrulama e-postası gelmedi", "No verification email"), a: t("Spam/Gereksiz klasörüne bak. 5 dakika bekle, sonra “Resend” ile tekrar iste.", "Check your spam folder. Wait 5 minutes, then click “Resend”.") },
+    { q: t("“Username is not available”", "“Username is not available”"), a: t("Başkası almış. Sonuna bölüm/yıl ekle: <code>ayse-yilmaz-bio</code>.", "Someone took it. Add something: <code>ayse-yilmaz-bio</code>.") },
+    { q: t("Telefonu kaybedersem 2FA ne olacak?", "What if I lose my phone (2FA)?"), a: t("Kurtarma kodlarından biriyle girersin. Bu yüzden kodları mutlaka sakla.", "You log in with one of your recovery codes. That's why you must keep them.") },
+  ],
+  check: [
+    t("GitHub hesabımı açtım ve e-postamı doğruladım.", "I created my GitHub account and verified my email."),
+    t("Kullanıcı adımı bir yere not ettim.", "I wrote down my username."),
+    t("2FA'yı açtım ve kurtarma kodlarını sakladım.", "I enabled 2FA and saved the recovery codes."),
+  ],
+},
+{
+  id: "1-3", s: 1,
+  title: t("Git kurulumu", "Install Git"),
+  terms: [
+    ["terminal", t("Bilgisayara yazarak komut verdiğin pencere. Bir sonraki adımda ayrıntılı.", "A window where you type commands to your computer. Details in the next step.")],
+  ],
+  why: t("Git bilgisayarında kurulu bir program olmalı. Kurulum bir kez yapılır. Sonunda sürüm numarasına bakıp doğru kurulduğundan emin olacağız.",
+         "Git must be installed on your computer. You do this once. At the end we'll check the version number to make sure it worked."),
+  body: [
+    OSP(
+      t(`<ol>
+<li><a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener">git-scm.com/downloads/win</a> adresinden <b>64-bit Git for Windows Setup</b> dosyasını indir ve çalıştır.</li>
+<li>Ekranların çoğunda <b>Next</b> demen yeterli. Sadece ikisine dikkat et:
+  <ul>
+  <li><b>Choosing the default editor</b>: VS Code kuruluysa “Use Visual Studio Code…”, değilse “Use Notepad…” seç. (Varsayılan Vim'i yeni başlayanlara önermiyoruz.)</li>
+  <li><b>Adjusting the name of the initial branch</b>: “Override the default branch name” seç ve <code>main</code> yaz.</li>
+  </ul></li>
+<li><b>Install</b> → bitince <b>Finish</b>.</li>
+<li>Açık terminal varsa <b>kapatıp yeniden aç</b>, sonra aşağıdaki kontrol komutunu çalıştır.</li>
+</ol>`,
+`<ol>
+<li>Download <b>64-bit Git for Windows Setup</b> from <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener">git-scm.com/downloads/win</a> and run it.</li>
+<li>Click <b>Next</b> on most screens. Pay attention to just two:
+  <ul>
+  <li><b>Choosing the default editor</b>: pick “Use Visual Studio Code…” if you have VS Code, otherwise “Use Notepad…”. (We don't recommend the default, Vim, for beginners.)</li>
+  <li><b>Adjusting the name of the initial branch</b>: choose “Override the default branch name” and type <code>main</code>.</li>
+  </ul></li>
+<li><b>Install</b> → <b>Finish</b>.</li>
+<li>If a terminal is open, <b>close and reopen it</b>, then run the check below.</li>
+</ol>`),
+      t(`<ol>
+<li>Terminal'i aç (<kbd>⌘</kbd> + <kbd>Space</kbd> → “Terminal” yaz → Enter).</li>
+<li>Aşağıdaki <code>git --version</code> komutunu çalıştır.</li>
+<li>Git yoksa macOS bir pencere açıp <b>“command line developer tools”</b> kurmayı önerir → <b>Install</b> de ve bitmesini bekle (birkaç dakika). Pencere açılmazsa alttaki <code>xcode-select --install</code> komutunu kullan.</li>
+<li>Bittikten sonra <code>git --version</code> komutunu tekrar çalıştır.</li>
+</ol>`,
+`<ol>
+<li>Open Terminal (<kbd>⌘</kbd> + <kbd>Space</kbd> → type “Terminal” → Enter).</li>
+<li>Run the <code>git --version</code> command below.</li>
+<li>If Git is missing, macOS offers to install the <b>“command line developer tools”</b> → click <b>Install</b> and wait (a few minutes). If no window appears, use <code>xcode-select --install</code> below.</li>
+<li>When it finishes, run <code>git --version</code> again.</li>
+</ol>`)
+    ),
+    OS(
+      t(`# Alternatif kurulum (Windows 10/11'de winget varsa):
+winget install --id Git.Git -e --source winget`,
+`# Alternative install (if winget is available on Windows 10/11):
+winget install --id Git.Git -e --source winget`),
+      t(`# Pencere açılmadıysa geliştirici araçlarını kur:
+xcode-select --install
+# (Homebrew kullanıyorsan alternatif: brew install git)`,
+`# If no window appeared, install the developer tools:
+xcode-select --install
+# (If you use Homebrew, alternative: brew install git)`),
+      { label: t("Alternatif kurulum", "Alternative install") }
+    ),
+    C("git --version", { label: t("Kontrol", "Check") }),
+  ],
+  expected: {
+    win: "git version 2.47.1.windows.1",
+    mac: "git version 2.39.5 (Apple Git-154)",
+    text: t("Numaralar farklı olabilir. Önemli olan <b>2.28 veya daha yüksek</b> olması (bu rehberdeki <code>git switch</code> ve <code>git restore</code> komutları için).", "Your numbers may differ. It must be <b>2.28 or higher</b> (needed for <code>git switch</code> and <code>git restore</code> in this guide)."),
+  },
+  errors: [
+    { e: "git : The term 'git' is not recognized as the name of a cmdlet...", a: t("Kurulumdan önce açılmış bir terminal kullanıyorsun. Terminali kapat, yeniden aç. Olmazsa bilgisayarı yeniden başlat.", "You're using a terminal opened before the install. Close and reopen it. If it still fails, restart the computer.") },
+    { e: "xcrun: error: invalid active developer path", a: t("Genelde macOS güncellemesinden sonra olur. <code>xcode-select --install</code> çalıştır.", "Usually after a macOS update. Run <code>xcode-select --install</code>.") },
+    { q: t("Sürüm 2.28'den düşük", "Version lower than 2.28"), a: t("Windows: yükleyiciyi yeniden indirip kur. Mac: <code>xcode-select --install</code> veya <code>brew upgrade git</code>.", "Windows: download and run the installer again. Mac: <code>xcode-select --install</code> or <code>brew upgrade git</code>.") },
+  ],
+  check: [
+    t("Git'i kurdum.", "I installed Git."),
+    t("<code>git --version</code> 2.28 veya üstü bir sürüm gösteriyor.", "<code>git --version</code> shows 2.28 or higher."),
+  ],
+},
+{
+  id: "1-4", s: 1,
+  title: t("Terminal ve temel komutlar", "The terminal & basic commands"),
+  terms: [
+    ["path", t("Bir dosya/klasörün adresi. Ör. <code>C:\\Users\\ayse\\Desktop</code> veya <code>/Users/ayse/Desktop</code>", "The address of a file/folder, e.g. <code>C:\\Users\\ayse\\Desktop</code> or <code>/Users/ayse/Desktop</code>")],
+    ["home (~)", t("Ev klasörün. <code>~</code> işareti onun kısaltmasıdır.", "Your home folder. <code>~</code> is its shortcut.")],
+  ],
+  why: t("Git'i terminalden kullanacağız. Terminal ilk bakışta korkutucu ama aslında sadece 4 komut bilmen yeterli: <b>neredeyim, burada ne var, şuraya git, bir üst klasöre çık.</b>",
+         "We'll use Git from the terminal. It looks scary at first, but you only need 4 commands: <b>where am I, what's here, go there, go up one folder.</b>"),
+  body: [
+    H("Terminali açmak", "Opening the terminal"),
+    OSP(
+      t(`<p><b>Başlat</b> menüsüne <b>PowerShell</b> yaz → <b>Windows PowerShell</b>'i aç. Bu rehberde Windows için PowerShell kullanıyoruz.</p>
+<p>💡 <b>Kısayol:</b> Dosya Gezgini'nde proje klasörünü aç, üstteki adres çubuğuna tıkla, <code>powershell</code> yazıp Enter'a bas. Terminal doğrudan o klasörde açılır. Windows 11'de klasöre sağ tıklayıp <b>“Terminalde aç”</b> da diyebilirsin.</p>`,
+`<p>Type <b>PowerShell</b> in the <b>Start</b> menu → open <b>Windows PowerShell</b>. This guide uses PowerShell on Windows.</p>
+<p>💡 <b>Shortcut:</b> open your project folder in File Explorer, click the address bar, type <code>powershell</code> and press Enter. The terminal opens right in that folder. On Windows 11 you can also right-click a folder → <b>“Open in Terminal”</b>.</p>`),
+      t(`<p><kbd>⌘</kbd> + <kbd>Space</kbd> → <b>Terminal</b> yaz → Enter.</p>
+<p>💡 <b>Kısayol:</b> <code>cd </code> yaz (sonunda bir boşluk bırak), Finder'dan klasörü terminal penceresine <b>sürükle bırak</b>. Yol otomatik yazılır. Enter'a bas.</p>`,
+`<p><kbd>⌘</kbd> + <kbd>Space</kbd> → type <b>Terminal</b> → Enter.</p>
+<p>💡 <b>Shortcut:</b> type <code>cd </code> (with a space at the end), then <b>drag and drop</b> the folder from Finder onto the terminal window. The path is typed for you. Press Enter.</p>`)
+    ),
+    H("4 temel komut", "4 basic commands"),
+    OS(
+      t(`# Neredeyim?
+pwd
+# Bu klasörde ne var?
+dir
+# Masaüstüne git
+cd Desktop
+# Bir üst klasöre çık
+cd ..
+# Ev klasörüne dön
+cd ~`,
+`# Where am I?
+pwd
+# What's in this folder?
+dir
+# Go to the Desktop
+cd Desktop
+# Go up one folder
+cd ..
+# Go back home
+cd ~`),
+      t(`# Neredeyim?
+pwd
+# Bu klasörde ne var?
+ls
+# Masaüstüne git
+cd Desktop
+# Bir üst klasöre çık
+cd ..
+# Ev klasörüne dön
+cd ~`,
+`# Where am I?
+pwd
+# What's in this folder?
+ls
+# Go to the Desktop
+cd Desktop
+# Go up one folder
+cd ..
+# Go back home
+cd ~`)
+    ),
+    P("<code>#</code> ile başlayan satırlar <b>açıklamadır</b>, terminal onları çalıştırmaz. Kopyalayıp yapıştırmanda sakınca yok.",
+      "Lines starting with <code>#</code> are <b>comments</b>; the terminal ignores them. It's fine to copy and paste them."),
+    N("tip", t("💡 Zaman kazandıran 3 ipucu", "💡 3 time-saving tips"),
+      `<ul><li><kbd>Tab</kbd>: klasör adının ilk harflerini yaz, Tab'a bas, gerisini terminal tamamlar.</li><li><kbd>↑</kbd> ok tuşu: önceki komutları geri getirir.</li><li>İçinde boşluk olan klasör adlarını tırnağa al: <code>cd "Proje Klasorum"</code>. En iyisi klasör adlarında boşluk ve Türkçe karakter kullanmamak: <code>dna-analiz</code>.</li></ul>`,
+      `<ul><li><kbd>Tab</kbd>: type the first letters of a folder name, press Tab and the terminal completes it.</li><li><kbd>↑</kbd> arrow: brings back previous commands.</li><li>Quote folder names that contain spaces: <code>cd "My Project"</code>. Better: avoid spaces and special characters in folder names: <code>dna-analysis</code>.</li></ul>`),
+  ],
+  expected: {
+    win: `PS C:\\Users\\ayse> pwd
+
+Path
+----
+C:\\Users\\ayse`,
+    mac: `ayse@MacBook ~ % pwd
+/Users/ayse`,
+    text: t("<code>dir</code>/<code>ls</code> çalıştırınca klasördeki dosyaların listesi gelir. Komut satırının başındaki yol, nerede olduğunu her zaman gösterir.", "<code>dir</code>/<code>ls</code> lists the files in the folder. The path at the start of the prompt always shows where you are."),
+  },
+  errors: [
+    { e: "Cannot find path 'C:\\Users\\ayse\\Desktop' because it does not exist.", a: t("Windows'ta Masaüstü bazen OneDrive içindedir. Önce <code>dir ~\\OneDrive</code> ile bak; içinde <code>Desktop</code> veya <code>Masaüstü</code> olabilir. Sonra ör. <code>cd ~\\OneDrive\\Desktop</code>.", "On Windows the Desktop is sometimes inside OneDrive. First look with <code>dir ~\\OneDrive</code>; it may contain <code>Desktop</code>. Then e.g. <code>cd ~\\OneDrive\\Desktop</code>.") },
+    { e: "cd: no such file or directory: desktop", a: t("Mac'te büyük/küçük harf ve yazım önemli olabilir. <code>ls</code> ile tam adı gör, Tab ile tamamla.", "Spelling matters. Use <code>ls</code> to see the exact name and Tab to complete it.") },
+    { q: t("Yanlış yere gittim, kayboldum", "I'm lost in the wrong folder"), a: t("<code>cd ~</code> ile eve dön, <code>pwd</code> ile kontrol et, oradan tekrar başla.", "Go home with <code>cd ~</code>, check with <code>pwd</code>, start over from there.") },
+  ],
+  check: [
+    t("Terminali açabiliyorum.", "I can open the terminal."),
+    t("<code>pwd</code> ile nerede olduğumu görebiliyorum.", "I can see where I am with <code>pwd</code>."),
+    t("<code>cd</code> ile Masaüstü'ne gidip <code>cd ..</code> ile geri çıkabiliyorum.", "I can go to the Desktop with <code>cd</code> and back with <code>cd ..</code>."),
+  ],
+},
+{
+  id: "1-5", s: 1,
+  title: t("Kimlik ayarı (git config)", "Set your identity (git config)"),
+  terms: [
+    ["config", t("Git'in ayarları.", "Git's settings.")],
+    ["--global", t("“Bu bilgisayardaki tüm projeler için geçerli” demek. Bir kez yapılır.", "“For all projects on this computer.” Done once.")],
+  ],
+  why: t("Her commit'in üzerine “bunu kim yaptı” yazılır. Git'e adını ve e-postanı bir kez söylersin. E-posta, GitHub hesabındaki e-posta ile <b>aynı</b> olmalı ki commit'lerin profilinle eşleşsin.",
+         "Every commit records “who made this”. You tell Git your name and email once. Use the <b>same</b> email as your GitHub account so your commits link to your profile."),
+  body: [
+    C(t(`git config --global user.name "Adın Soyadın"
+git config --global user.email "GITHUB_EPOSTAN"
+git config --global init.defaultBranch main
+git config --global pull.rebase false`,
+`git config --global user.name "Your Name"
+git config --global user.email "YOUR_GITHUB_EMAIL"
+git config --global init.defaultBranch main
+git config --global pull.rebase false`)),
+    UL(
+      t("<b>user.name / user.email</b>: commit'lerde görünecek adın ve e-postan. Tırnakları silme.", "<b>user.name / user.email</b>: the name and email shown on your commits. Keep the quotes."),
+      t("<b>init.defaultBranch main</b>: yeni projelerin ana dalı “main” adıyla başlasın (GitHub da bu adı kullanıyor).", "<b>init.defaultBranch main</b>: new projects start with a main branch called “main” (GitHub uses the same name)."),
+      t("<b>pull.rebase false</b>: Oturum 2'de göreceğimiz <code>git pull</code> komutu basit yöntemle (merge) çalışsın. Şimdi ayarlarsak ileride kafa karıştıran bir hata almayız.", "<b>pull.rebase false</b>: makes <code>git pull</code> (Session 2) use the simple method (merge). Setting it now avoids a confusing error later."),
+    ),
+    C("git config --global --list", { label: t("Kontrol", "Check") }),
+    N("tip", t("🔒 E-postanı gizlemek istersen", "🔒 Want to keep your email private?"),
+      "GitHub → <b>Settings → Emails</b> → “Keep my email addresses private” kutusunu işaretle. Orada gösterilen <code>12345678+kullanici@users.noreply.github.com</code> biçimindeki adresi <code>user.email</code> olarak kullan.",
+      "GitHub → <b>Settings → Emails</b> → tick “Keep my email addresses private”. Use the <code>12345678+username@users.noreply.github.com</code> address shown there as your <code>user.email</code>."),
+  ],
+  expected: {
+    code: t(`user.name=Ayşe Yılmaz
+user.email=ayse@ornek.com
+init.defaultbranch=main
+pull.rebase=false`, `user.name=Ayse Yilmaz
+user.email=ayse@example.com
+init.defaultbranch=main
+pull.rebase=false`),
+    text: t("Windows'ta üstte başka satırlar da olabilir, sorun değil. Senin yazdığın 4 satır listede olmalı.", "On Windows you may see extra lines; that's fine. Your 4 lines must be in the list."),
+  },
+  errors: [
+    { q: t("Adımı/e-postamı yanlış yazdım", "I typed my name/email wrong"), a: t("Aynı komutu doğrusuyla tekrar çalıştır; eskisinin üzerine yazar.", "Run the same command again with the correct value; it overwrites the old one.") },
+    { e: "Author identity unknown  *** Please tell me who you are.", a: t("Bu adımı atlamışsın. Yukarıdaki <code>user.name</code> ve <code>user.email</code> komutlarını çalıştır.", "You skipped this step. Run the <code>user.name</code> and <code>user.email</code> commands above.") },
+    { q: t("Liste uzun ve ekranın altında <code>:</code> var", "Long list and a <code>:</code> at the bottom"), a: t("Bu bir “sayfalayıcı”. Çıkmak için <kbd>q</kbd> tuşuna bas.", "That's a “pager”. Press <kbd>q</kbd> to exit.") },
+  ],
+  check: [
+    t("Adımı ve e-postamı ayarladım.", "I set my name and email."),
+    t("<code>git config --global --list</code> çıktısında 4 ayarı gördüm.", "I saw the 4 settings in <code>git config --global --list</code>."),
+  ],
+},
+{
+  id: "1-6", s: 1,
+  title: t("GitHub'a giriş (kimlik doğrulama)", "Log in to GitHub (authentication)"),
+  terms: [
+    ["authentication", t("Kimlik doğrulama: GitHub'ın “bu gerçekten sen misin?” kontrolü.", "GitHub checking “is this really you?”")],
+    ["GitHub CLI (gh)", t("GitHub'ın resmi terminal programı. Girişi tarayıcıdan tek tıkla yapar.", "GitHub's official terminal tool. Logs you in via the browser.")],
+    ["token", t("Şifre yerine kullanılan uzun, özel bir anahtar.", "A long secret key used instead of a password.")],
+  ],
+  why: t("Projeni GitHub'a gönderirken GitHub kim olduğunu sorar. Normal GitHub şifren terminalde <b>çalışmaz</b> (GitHub bunu 2021'de kaldırdı). Yeni başlayanlar için en kolay yol <b>GitHub CLI</b>: tarayıcıda “Authorize” dersin, bitti.",
+         "When you send your project to GitHub, it asks who you are. Your normal GitHub password does <b>not</b> work in the terminal (removed in 2021). The easiest way for beginners is <b>GitHub CLI</b>: click “Authorize” in the browser and you're done."),
+  body: [
+    H("Yol A (önerilen): GitHub CLI", "Option A (recommended): GitHub CLI"),
+    P("<b>1) Kur:</b>", "<b>1) Install:</b>"),
+    OS(
+      t(`winget install --id GitHub.cli
+# Kurulum bitince terminali KAPATIP YENİDEN AÇ`,
+`winget install --id GitHub.cli
+# When it finishes, CLOSE AND REOPEN the terminal`),
+      t(`brew install gh
+# Homebrew yoksa: https://cli.github.com adresinden macOS yükleyicisini (.pkg) indirip kur`,
+`brew install gh
+# No Homebrew? Download the macOS installer (.pkg) from https://cli.github.com`),
+      { label: t("Kurulum", "Install") }
+    ),
+    P("<b>2) Giriş yap:</b>", "<b>2) Log in:</b>"),
+    C("gh auth login"),
+    P("Ok tuşlarıyla seç, Enter'la onayla. Soruların cevapları:", "Use arrow keys to choose and Enter to confirm. Answers:"),
+    TABLE([t("Soru", "Question"), t("Cevap", "Answer")], [
+      ["Where do you use GitHub?", "<b>GitHub.com</b>"],
+      ["What is your preferred protocol for Git operations on this host?", "<b>HTTPS</b>"],
+      ["Authenticate Git with your GitHub credentials?", "<b>Yes</b>"],
+      ["How would you like to authenticate GitHub CLI?", "<b>Login with a web browser</b>"],
+    ]),
+    P("Terminal sana <code>ABCD-1234</code> gibi 8 karakterlik bir kod gösterir. Enter'a bas, tarayıcı açılır, kodu yapıştır ve <b>Authorize GitHub</b> de. (Sorular GitHub CLI sürümüne göre biraz farklı yazılmış olabilir.)",
+      "The terminal shows an 8-character code like <code>ABCD-1234</code>. Press Enter, the browser opens, paste the code and click <b>Authorize GitHub</b>. (Wording may vary slightly by gh version.)"),
+    P("<b>3) Kontrol et:</b>", "<b>3) Check:</b>"),
+    C("gh auth status"),
+    DET(t("Yol B (alternatif): Personal Access Token (PAT)", "Option B (alternative): Personal Access Token (PAT)"), [
+      P("GitHub CLI kuramıyorsan şifre yerine bir <b>token</b> kullanabilirsin:", "If you can't install GitHub CLI, use a <b>token</b> instead of a password:"),
+      OL(
+        t("GitHub'da sağ üstte profil resmi → <b>Settings</b> → sol menünün en altında <b>Developer settings</b>.", "On GitHub: avatar (top right) → <b>Settings</b> → bottom of the left menu → <b>Developer settings</b>."),
+        t("<b>Personal access tokens → Tokens (classic) → Generate new token (classic)</b>.", "<b>Personal access tokens → Tokens (classic) → Generate new token (classic)</b>."),
+        t("Note: <code>laptop</code>. Expiration: <b>90 days</b>. Scope olarak sadece <b>repo</b> kutusunu işaretle → <b>Generate token</b>.", "Note: <code>laptop</code>. Expiration: <b>90 days</b>. Tick only the <b>repo</b> scope → <b>Generate token</b>."),
+        t("<code>ghp_...</code> ile başlayan token'ı <b>hemen kopyala</b>. Bir daha gösterilmez. Şifre gibi davran, kimseyle paylaşma.", "<b>Copy</b> the token starting with <code>ghp_...</code> right away. It won't be shown again. Treat it like a password."),
+        t("İlk <code>git push</code> sırasında <b>Username</b> olarak kullanıcı adını, <b>Password</b> olarak token'ı yapıştır. Yazarken ekranda görünmez, bu normal.", "On your first <code>git push</code>, enter your username for <b>Username</b> and paste the token for <b>Password</b>. Nothing appears while typing; that's normal."),
+      ),
+      N("tip", t("💡 Windows notu", "💡 Windows note"),
+        "Git for Windows içindeki “Git Credential Manager” ilk push'ta bir giriş penceresi açabilir. <b>“Sign in with your browser”</b> seçersen token'a hiç gerek kalmaz. Bu da geçerli bir yol.",
+        "Git for Windows includes “Git Credential Manager”, which may pop up a login window on the first push. Choosing <b>“Sign in with your browser”</b> means no token is needed. That's a valid option too."),
+    ]),
+  ],
+  expected: {
+    code: t(`github.com
+  ✓ Logged in to github.com account KULLANICI_ADIN (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************`, `github.com
+  ✓ Logged in to github.com account YOUR_USERNAME (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************`),
+    text: t("Önemli olan <b>✓ Logged in</b> satırı ve doğru kullanıcı adı.", "What matters is the <b>✓ Logged in</b> line and the right username."),
+  },
+  errors: [
+    { e: "gh : The term 'gh' is not recognized...", a: t("Terminali kapatıp yeniden aç. Olmazsa bilgisayarı yeniden başlat.", "Close and reopen the terminal. If needed, restart the computer.") },
+    { e: "zsh: command not found: brew", a: t("Homebrew yok. <a href=\"https://cli.github.com\" target=\"_blank\" rel=\"noopener\">cli.github.com</a> adresinden .pkg yükleyiciyi indir.", "No Homebrew. Download the .pkg installer from <a href=\"https://cli.github.com\" target=\"_blank\" rel=\"noopener\">cli.github.com</a>.") },
+    { q: t("Yanlış hesapla giriş yaptım", "Logged in with the wrong account"), a: t("<code>gh auth logout</code> sonra tekrar <code>gh auth login</code>.", "<code>gh auth logout</code>, then <code>gh auth login</code> again.") },
+    { e: "remote: Support for password authentication was removed...", a: t("Terminalde GitHub şifreni yazdın. Şifre yerine Yol A (gh) veya Yol B (token) kullan.", "You typed your GitHub password. Use Option A (gh) or Option B (token) instead.") },
+  ],
+  check: [
+    t("GitHub CLI'yi kurdum (veya token oluşturdum).", "I installed GitHub CLI (or created a token)."),
+    t("<code>gh auth status</code> “Logged in” ve benim kullanıcı adımı gösteriyor.", "<code>gh auth status</code> shows “Logged in” with my username."),
+  ],
+},
+{
+  id: "1-7", s: 1,
+  title: t("Klasörü repoya çevir: git init & status", "Turn a folder into a repo: git init & status"),
+  terms: [
+    ["repo (repository)", t("Git'in takip ettiği proje klasörü. Türkçesi: depo.", "A project folder tracked by Git.")],
+    [".git", t("<code>git init</code> ile oluşan gizli klasör. Projenin tüm geçmişi buradadır. <b>Silme, elle değiştirme.</b>", "Hidden folder created by <code>git init</code>. All history lives here. <b>Don't delete or edit it.</b>")],
+    ["untracked", t("Git'in gördüğü ama henüz takip etmediği dosya.", "A file Git sees but doesn't track yet.")],
+  ],
+  why: t("Proje klasörüne “bundan sonra seni takip ediyorum” diyoruz. <code>git init</code> her proje için <b>sadece bir kez</b> çalıştırılır. <code>git status</code> ise “şu an durum ne?” sorusunun cevabıdır; en sık kullanacağın komut bu olacak.",
+         "We tell the project folder “I'm tracking you from now on”. <code>git init</code> runs <b>once</b> per project. <code>git status</code> answers “what's the situation right now?” and will be your most-used command."),
+  body: [
+    N("tip", t("📁 Projen yok mu? Bir deneme klasörü aç", "📁 No project yet? Make a practice folder"),
+      "Aşağıdaki komutlarla Masaüstü'nde <code>dna-analiz</code> klasörü oluştur. Sonra kod editörünle (VS Code vb.) içine <code>analiz.py</code> dosyası aç ve <code>print(\"Merhaba GitHub\")</code> yazıp kaydet.",
+      "Create a <code>dna-analysis</code> folder on your Desktop with the commands below. Then, with your editor (VS Code etc.), create <code>analysis.py</code> inside it containing <code>print(\"Hello GitHub\")</code> and save."),
+    OS(t("cd ~\\Desktop\nmkdir dna-analiz", "cd ~\\Desktop\nmkdir dna-analysis"), t("cd ~/Desktop\nmkdir dna-analiz", "cd ~/Desktop\nmkdir dna-analysis"), { label: t("Deneme klasörü (isteğe bağlı)", "Practice folder (optional)") }),
+    N("warn", t("⚠️ Doğru klasörde ol!", "⚠️ Be in the right folder!"),
+      "<code>git init</code> komutunu <b>proje klasörünün içinde</b> çalıştır. Ev klasöründe veya Masaüstü'nün kendisinde çalıştırırsan bilgisayarındaki her şeyi takip etmeye çalışır. Önce <code>pwd</code> ile kontrol et.",
+      "Run <code>git init</code> <b>inside your project folder</b>. If you run it in your home folder or on the Desktop itself, Git tries to track everything on your computer. Check with <code>pwd</code> first."),
+    OS(
+      t(`# 1) Proje klasörüne gir (kendi yolunu yaz)
+cd ~\\Desktop\\dna-analiz
+# 2) Doğru yerde miyim? İçeriğe bak
+pwd
+dir
+# 3) Git'i başlat (her proje için 1 kez)
+git init
+# 4) Durumu gör
+git status`,
+`# 1) Go into your project folder (use your own path)
+cd ~\\Desktop\\dna-analysis
+# 2) Am I in the right place? Look around
+pwd
+dir
+# 3) Start Git (once per project)
+git init
+# 4) See the status
+git status`),
+      t(`# 1) Proje klasörüne gir (kendi yolunu yaz)
+cd ~/Desktop/dna-analiz
+# 2) Doğru yerde miyim? İçeriğe bak
+pwd
+ls
+# 3) Git'i başlat (her proje için 1 kez)
+git init
+# 4) Durumu gör
+git status`,
+`# 1) Go into your project folder (use your own path)
+cd ~/Desktop/dna-analysis
+# 2) Am I in the right place? Look around
+pwd
+ls
+# 3) Start Git (once per project)
+git init
+# 4) See the status
+git status`)
+    ),
+  ],
+  expected: {
+    code: t(`Initialized empty Git repository in /Users/ayse/Desktop/dna-analiz/.git/
+
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        analiz.py
+
+nothing added to commit but untracked files present (use "git add" to track)`,
+`Initialized empty Git repository in /Users/ayse/Desktop/dna-analysis/.git/
+
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        analysis.py
+
+nothing added to commit but untracked files present (use "git add" to track)`),
+    text: t("Dosyaların “Untracked files” altında (genelde kırmızı) görünür: Git onları görüyor ama henüz kaydetmiyor.", "Your files appear under “Untracked files” (usually red): Git sees them but isn't saving them yet."),
+  },
+  errors: [
+    { e: "Reinitialized existing Git repository in ...", a: t("Bu klasör zaten bir repo. Sorun yok, devam et.", "This folder is already a repo. No problem, carry on.") },
+    { q: t("<code>git status</code> Desktop, Documents, Downloads… gibi yüzlerce şey listeliyor", "<code>git status</code> lists hundreds of things like Desktop, Documents, Downloads…"), a: t("Yanlış klasörde (muhtemelen ev klasöründe) <code>git init</code> yaptın. Çözümü <a href=\"#2-5\">2.5 Sık hatalar</a> adımında.", "You ran <code>git init</code> in the wrong place (probably your home folder). See <a href=\"#2-5\">2.5 Common errors</a>.") },
+    { q: t("“On branch master” yazıyor", "It says “On branch master”"), a: t("1.5'teki <code>init.defaultBranch</code> ayarı yapılmamış. Sorun değil; 1.10'daki <code>git branch -M main</code> bunu düzeltir.", "The <code>init.defaultBranch</code> setting from 1.5 is missing. Fine; <code>git branch -M main</code> in 1.10 fixes it.") },
+  ],
+  check: [
+    t("Proje klasörümün içinde olduğumu <code>pwd</code> ile kontrol ettim.", "I checked with <code>pwd</code> that I'm inside my project folder."),
+    t("<code>git init</code> çalıştırdım.", "I ran <code>git init</code>."),
+    t("<code>git status</code> dosyalarımı “Untracked” olarak gösteriyor.", "<code>git status</code> shows my files as “Untracked”."),
+  ],
+},
+{
+  id: "1-8", s: 1,
+  title: t(".gitignore: yüklenmeyecekler listesi", ".gitignore: the do-not-upload list"),
+  terms: [
+    [".gitignore", t("İçine yazdığın dosya ve klasörleri Git'in görmezden gelmesini sağlayan dosya.", "A file listing files/folders Git should ignore.")],
+    [t("nokta dosyası", "dot file"), t("Adı nokta ile başlayan dosyalar (<code>.gitignore</code>, <code>.env</code>) gizli dosyadır. Dosya gezgininde görünmeyebilir.", "Files starting with a dot (<code>.gitignore</code>, <code>.env</code>) are hidden. Your file browser may not show them.")],
+  ],
+  why: t("Bazı dosyalar GitHub'a <b>gitmemeli</b>: Python'un ürettiği geçici dosyalar (<code>__pycache__</code>), sanal ortam (<code>.venv</code>, yüzlerce MB), şifrelerin durduğu <code>.env</code>, dev veri dosyaları. Bunları <code>.gitignore</code>'a yazarsın ve Git onları yok sayar. <b>İlk commit'ten önce</b> yapmak en kolayı.",
+         "Some files must <b>not</b> go to GitHub: Python's temp files (<code>__pycache__</code>), virtual environments (<code>.venv</code>, hundreds of MB), <code>.env</code> with passwords, huge data files. List them in <code>.gitignore</code> and Git ignores them. Easiest to do <b>before the first commit</b>."),
+  body: [
+    P("<b>1) Dosyayı oluştur</b> (proje klasörünün içindeyken):", "<b>1) Create the file</b> (while inside your project folder):"),
+    OS("New-Item .gitignore", "touch .gitignore", { label: t("Oluştur", "Create") }),
+    P("<b>2) Editörde aç</b> (VS Code'da: <code>code .gitignore</code> ya da klasörü açıp dosyaya tıkla) ve şunu yapıştır:", "<b>2) Open it in your editor</b> (VS Code: <code>code .gitignore</code> or open the folder and click the file) and paste this:"),
+    C(t(`# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- Gizli bilgiler (ASLA yükleme) ---
+.env
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Büyük veri dosyaları ---
+data/raw/
+*.fastq
+*.fastq.gz
+*.bam
+*.h5
+
+# --- İşletim sistemi çöpleri ---
+.DS_Store
+Thumbs.db`,
+`# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# --- Secrets (NEVER upload) ---
+.env
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Large data files ---
+data/raw/
+*.fastq
+*.fastq.gz
+*.bam
+*.h5
+
+# --- OS junk ---
+.DS_Store
+Thumbs.db`), { label: ".gitignore" }),
+    UL(
+      t("<code>klasor/</code> → o klasörün tamamı, <code>*.uzanti</code> → o uzantılı tüm dosyalar, <code>#</code> → açıklama satırı.", "<code>folder/</code> → the whole folder, <code>*.ext</code> → all files with that extension, <code>#</code> → comment line."),
+      t("Hocan istiyorsa küçük örnek veri (birkaç MB'lık csv) yüklenebilir. Büyük veriyi yükleme; README'de nereden indirileceğini yaz.", "Small sample data (a few MB csv) can be uploaded if your instructor wants it. Don't upload big data; write in the README where to download it."),
+    ),
+    P("<b>3) Kontrol et:</b>", "<b>3) Check:</b>"),
+    C(`git status
+git check-ignore -v .env`, { label: t("Kontrol", "Check") }),
+  ],
+  expected: {
+    code: ".gitignore:8:.env	.env",
+    text: t("<code>check-ignore</code> hangi kuralın <code>.env</code>'i yakaladığını gösterir (satır numarası farklı olabilir). <code>git status</code>'ta <code>__pycache__</code>, <code>.venv</code> gibi klasörler artık görünmez; <code>.gitignore</code>'un kendisi görünür. O yüklenecek, doğru olan bu.", "<code>check-ignore</code> shows which rule catches <code>.env</code> (line number may differ). In <code>git status</code>, folders like <code>__pycache__</code>, <code>.venv</code> no longer appear; <code>.gitignore</code> itself does. It should be uploaded."),
+  },
+  errors: [
+    { q: t("Windows: dosya adı <code>.gitignore.txt</code> oldu", "Windows: the file became <code>.gitignore.txt</code>"), a: t("Not Defteri .txt ekler. Dosyayı <code>New-Item .gitignore</code> ile oluşturup VS Code ile aç ya da Dosya Gezgini → Görünüm → “Dosya adı uzantıları”nı açıp .txt'yi sil.", "Notepad adds .txt. Create it with <code>New-Item .gitignore</code> and open with VS Code, or File Explorer → View → “File name extensions” and remove .txt.") },
+    { q: t("Mac: Finder'da .gitignore görünmüyor", "Mac: .gitignore isn't visible in Finder"), a: t("Gizli dosyaları göstermek için Finder'da <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>.</kbd> tuşlarına bas.", "Press <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>.</kbd> in Finder to show hidden files.") },
+    { q: t("Bir dosyayı .gitignore'a ekledim ama hâlâ görünüyor", "I added a file to .gitignore but it still shows up"), a: t("O dosya daha önce commit edilmiş. Git'e “artık takip etme” de (dosyan silinmez):", "It was committed before. Tell Git to stop tracking it (the file isn't deleted):"), fix: "git rm -r --cached __pycache__\ngit commit -m \"Remove __pycache__ from repo\"" },
+  ],
+  check: [
+    t("Proje klasörümde <code>.gitignore</code> dosyası var.", "There's a <code>.gitignore</code> in my project folder."),
+    t("İçine Python, .env, Jupyter ve büyük veri kurallarını yazdım.", "I added Python, .env, Jupyter and big-data rules."),
+    t("<code>git status</code>'ta <code>__pycache__</code> / <code>.venv</code> görünmüyor.", "<code>__pycache__</code> / <code>.venv</code> don't show in <code>git status</code>."),
+  ],
+},
+{
+  id: "1-9", s: 1,
+  title: t("İlk commit: git add & commit", "First commit: git add & commit"),
+  terms: [
+    ["staging (add)", t("“Bir sonraki commit'e bunlar girecek” listesi. <code>git add</code> dosyaları bu listeye koyar.", "The “these go into the next commit” list. <code>git add</code> puts files on it.")],
+    [t("commit mesajı", "commit message"), t("Commit'e eklediğin kısa açıklama: ne yaptın?", "A short note on the commit: what did you do?")],
+  ],
+  why: t("Fotoğraf çekmek gibi düşün: <code>git add</code> ile kareye girecekleri seçersin, <code>git commit</code> ile deklanşöre basarsın. Commit bilgisayarında kaydedilir; GitHub'a göndermek bir sonraki adımda.",
+         "Think of a photo: <code>git add</code> picks who's in the frame, <code>git commit</code> presses the shutter. The commit is saved on your computer; sending it to GitHub is the next step."),
+  body: [
+    HTML(`<div class="flow"><span>Dosyalar</span><b>→</b><span class="k">git add</span><b>→</b><span>Hazırlık listesi</span><b>→</b><span class="k">git commit</span><b>→</b><span>Kayıt ✓</span></div>`,
+         `<div class="flow"><span>Files</span><b>→</b><span class="k">git add</span><b>→</b><span>Staging</span><b>→</b><span class="k">git commit</span><b>→</b><span>Saved ✓</span></div>`),
+    C(t(`# Klasördeki her şeyi ekle (.gitignore'dakiler hariç)
+git add .
+# Neyin ekleneceğini kontrol et (yeşil = eklendi)
+git status
+# Kaydet
+git commit -m "İlk commit: proje dosyaları eklendi"
+# Geçmişi gör
+git log --oneline`,
+`# Add everything in the folder (except what's in .gitignore)
+git add .
+# Check what will be committed (green = added)
+git status
+# Save
+git commit -m "First commit: add project files"
+# See the history
+git log --oneline`)),
+    P("<code>git add .</code> içindeki nokta “bu klasör” demek. Tek dosya eklemek için: <code>git add analiz.py</code>.", "The dot in <code>git add .</code> means “this folder”. To add a single file: <code>git add analysis.py</code>."),
+  ],
+  expected: {
+    code: t(`[main (root-commit) 3f2a91c] İlk commit: proje dosyaları eklendi
+ 2 files changed, 25 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 analiz.py
+
+3f2a91c (HEAD -> main) İlk commit: proje dosyaları eklendi`,
+`[main (root-commit) 3f2a91c] First commit: add project files
+ 2 files changed, 25 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 analysis.py
+
+3f2a91c (HEAD -> main) First commit: add project files`),
+    text: t("<code>3f2a91c</code> commit'in kimlik kodu (hash). Seninki farklı olacak.", "<code>3f2a91c</code> is the commit's ID (hash). Yours will differ."),
+  },
+  errors: [
+    { e: "Author identity unknown", a: t("1.5'teki kimlik ayarını yap, sonra commit'i tekrarla.", "Do the identity setup in 1.5, then commit again.") },
+    { e: "nothing added to commit but untracked files present", a: t("<code>git add .</code> çalıştırmayı unuttun.", "You forgot <code>git add .</code>.") },
+    { q: t("Garip bir ekran açıldı, yazamıyorum / çıkamıyorum", "A weird screen opened and I can't type / exit"), a: t("<code>-m \"mesaj\"</code> kısmını unuttun ve Vim editörü açıldı. <kbd>Esc</kbd> bas, <code>:q!</code> yaz, Enter. Commit iptal olur; komutu <code>-m</code> ile tekrar yaz.", "You forgot <code>-m \"message\"</code> and the Vim editor opened. Press <kbd>Esc</kbd>, type <code>:q!</code>, Enter. The commit is cancelled; run it again with <code>-m</code>.") },
+    { e: "warning: LF will be replaced by CRLF ...", a: t("Windows'ta satır sonu uyarısı. Zararsız, görmezden gel.", "Windows line-ending warning. Harmless, ignore it.") },
+  ],
+  check: [
+    t("<code>git add .</code> ile dosyaları ekledim.", "I added files with <code>git add .</code>."),
+    t("Anlamlı bir mesajla ilk commit'i yaptım.", "I made my first commit with a meaningful message."),
+    t("<code>git log --oneline</code> commit'imi gösteriyor.", "<code>git log --oneline</code> shows my commit."),
+  ],
+},
+{
+  id: "1-10", s: 1,
+  title: t("GitHub'da repo oluştur ve push et", "Create a GitHub repo and push"),
+  terms: [
+    ["remote", t("Projenin internetteki (GitHub'daki) kopyası.", "The online (GitHub) copy of your project.")],
+    ["origin", t("O uzak kopyaya verdiğimiz kısa ad. Her seferinde uzun adresi yazmamak için.", "The nickname for that remote, so you don't type the long URL every time.")],
+    ["push", t("Bilgisayarındaki commit'leri GitHub'a gönder.", "Send your commits from your computer to GitHub.")],
+    ["branch", t("Dal. Şimdilik sadece ana dal var: <code>main</code>. Oturum 3'te ayrıntılı.", "A line of work. For now there's only the main one: <code>main</code>. More in Session 3.")],
+  ],
+  why: t("Commit'lerin şu an sadece senin bilgisayarında. GitHub'da boş bir repo açıp bilgisayarındaki repoyu ona bağlayacağız, sonra commit'leri göndereceğiz (push).",
+         "Your commits are only on your computer right now. We'll create an empty repo on GitHub, connect your local repo to it, then send the commits (push)."),
+  body: [
+    H("1) GitHub'da boş repo oluştur", "1) Create an empty repo on GitHub"),
+    OL(
+      t("github.com'da sağ üstteki <b>+</b> → <b>New repository</b>.", "On github.com, top right <b>+</b> → <b>New repository</b>."),
+      t("<b>Repository name</b>: klasör adınla aynı olsun, ör. <code>dna-analiz</code> (küçük harf, boşluk yerine tire).", "<b>Repository name</b>: same as your folder, e.g. <code>dna-analysis</code> (lowercase, dashes instead of spaces)."),
+      t("<b>Description</b>: bir cümlelik açıklama (isteğe bağlı).", "<b>Description</b>: one sentence (optional)."),
+      t("<b>Private</b> veya <b>Public</b> seç. Emin değilsen <b>Private</b> (farkı 1.12'de).", "Choose <b>Private</b> or <b>Public</b>. If unsure: <b>Private</b> (see 1.12)."),
+      t("⚠️ <b>README, .gitignore, license EKLEME</b>. Hepsi boş kalsın. Bizde zaten var; eklersen push reddedilir.", "⚠️ <b>Do NOT add README, .gitignore or license</b>. Leave them empty. We already have them; adding them causes a rejected push."),
+      t("<b>Create repository</b>. Açılan sayfada “…or push an existing repository from the command line” kutusundaki adres senin repo adresin.", "<b>Create repository</b>. The address in the “…or push an existing repository from the command line” box is your repo URL."),
+    ),
+    H("2) Bağla ve gönder", "2) Connect and push"),
+    C(t(`# GitHub'daki repoyu "origin" adıyla bağla (adresi kendi reponla değiştir)
+git remote add origin https://github.com/KULLANICI_ADIN/REPO_ADI.git
+# Ana dalın adını main yap (zaten main ise bir şey değişmez)
+git branch -M main
+# Gönder. -u: "bundan sonra hep buraya gönder" (sadece ilk seferde)
+git push -u origin main`,
+`# Connect the GitHub repo as "origin" (use your own URL)
+git remote add origin https://github.com/YOUR_USERNAME/REPO_NAME.git
+# Name the main branch "main" (no change if it already is)
+git branch -M main
+# Send it. -u: "always push here from now on" (first time only)
+git push -u origin main`)),
+    N("tip", t("💡 Kısayol (GitHub CLI ile)", "💡 Shortcut (with GitHub CLI)"),
+      "Yukarıdaki iki adımın hepsini tek komutla yapabilirsin. GitHub'da repoyu oluşturur, bağlar ve gönderir: <pre>gh repo create dna-analiz --private --source=. --push</pre>",
+      "You can do both steps above with one command. It creates the GitHub repo, connects it and pushes: <pre>gh repo create dna-analysis --private --source=. --push</pre>"),
+  ],
+  expected: {
+    code: t(`Enumerating objects: 4, done.
+Counting objects: 100% (4/4), done.
+Writing objects: 100% (4/4), 512 bytes | 512.00 KiB/s, done.
+To https://github.com/KULLANICI_ADIN/REPO_ADI.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.`, `Enumerating objects: 4, done.
+Counting objects: 100% (4/4), done.
+Writing objects: 100% (4/4), 512 bytes | 512.00 KiB/s, done.
+To https://github.com/YOUR_USERNAME/REPO_NAME.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.`),
+    text: t("GitHub sayfasını yenile (<kbd>F5</kbd>): dosyaların orada! 🎉", "Refresh the GitHub page (<kbd>F5</kbd>): your files are there! 🎉"),
+  },
+  errors: [
+    { e: "error: remote origin already exists.", a: t("Daha önce bağlamışsın. Adresi güncelle:", "You already connected one. Update the URL:"), fix: t("git remote set-url origin https://github.com/KULLANICI_ADIN/REPO_ADI.git", "git remote set-url origin https://github.com/YOUR_USERNAME/REPO_NAME.git") },
+    { e: "error: src refspec main does not match any", a: t("Henüz commit yok (1.9'u yap) ya da dal adın farklı. <code>git branch -M main</code> çalıştırıp tekrar dene.", "No commit yet (do 1.9) or your branch has another name. Run <code>git branch -M main</code> and retry.") },
+    { e: "! [rejected]  main -> main (fetch first)", a: t("GitHub'da repoyu README ile oluşturdun. En kolayı: GitHub'daki repoyu silip (Settings → en alt → Delete) boş oluşturmak. Ya da önce GitHub'daki dosyayı al:", "You created the GitHub repo with a README. Easiest: delete it (Settings → bottom → Delete) and recreate it empty. Or pull GitHub's file first:"), fix: "git pull origin main --allow-unrelated-histories --no-edit\ngit push -u origin main" },
+    { e: "remote: Repository not found.", a: t("Adreste yazım hatası var ya da başka hesapla giriş yapılmış. <code>git remote -v</code> ile adresi, <code>gh auth status</code> ile hesabı kontrol et.", "Typo in the URL or logged into another account. Check the URL with <code>git remote -v</code> and the account with <code>gh auth status</code>.") },
+    { e: "The requested URL returned error: 403", a: t("Bu repoya yazma iznin yok ya da başka bir hesap kayıtlı. Bkz. <a href=\"#2-5\">2.5</a>.", "No write permission or another account is saved. See <a href=\"#2-5\">2.5</a>.") },
+  ],
+  check: [
+    t("GitHub'da README'siz, boş bir repo oluşturdum.", "I created an empty repo on GitHub, without a README."),
+    t("<code>git push -u origin main</code> başarılı oldu.", "<code>git push -u origin main</code> succeeded."),
+    t("Dosyalarımı GitHub'da görüyorum.", "I can see my files on GitHub."),
+  ],
+},
+{
+  id: "1-11", s: 1,
+  title: t("README.md yazma", "Write a README.md"),
+  terms: [
+    ["README.md", t("Projenin tanıtım dosyası. GitHub repo sayfasında dosya listesinin altında gösterilir.", "Your project's intro file. GitHub shows it below the file list.")],
+    ["Markdown (.md)", t("Basit biçimlendirme dili: <code>#</code> başlık, <code>-</code> madde, <code>**kalın**</code>.", "A simple formatting language: <code>#</code> heading, <code>-</code> bullet, <code>**bold**</code>.")],
+  ],
+  why: t("Hocan repoyu açtığında ilk gördüğü şey README. Projenin ne yaptığını ve nasıl çalıştırılacağını buradan anlar. İyi bir README notunu doğrudan etkileyebilir.",
+         "The README is the first thing your instructor sees. It explains what the project does and how to run it. A good README can directly affect your grade."),
+  body: [
+    OS("New-Item README.md", "touch README.md", { label: t("Oluştur", "Create") }),
+    P("Editörde aç ve şablonu kendi projene göre doldur:", "Open it in your editor and fill in the template for your project:"),
+    C(t(`# DNA Dizisi Analizi
+
+Bu proje, FASTA dosyasındaki DNA dizilerinin GC oranını hesaplar ve grafiğini çizer.
+
+## Ekip
+- Ayşe Yılmaz
+- Mehmet Demir
+
+## Gereksinimler
+- Python 3.10 veya üstü
+- Paketler: \`requirements.txt\` dosyasında
+
+## Kurulum
+\`\`\`bash
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# Mac/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+\`\`\`
+
+## Kullanım
+\`\`\`bash
+python analiz.py data/ornek.fasta
+\`\`\`
+Çıktı: \`sonuclar/gc_orani.png\`
+
+## Veri
+Büyük veri dosyaları repoda yoktur. [Buradan](https://ornek.com/veri) indirip \`data/raw/\` klasörüne koyun.
+
+## Ders
+BYM 201 – Hesaplamalı Biyoloji, 2026 Güz`,
+`# DNA Sequence Analysis
+
+This project calculates the GC content of DNA sequences in a FASTA file and plots it.
+
+## Team
+- Ayse Yilmaz
+- Mehmet Demir
+
+## Requirements
+- Python 3.10 or newer
+- Packages: listed in \`requirements.txt\`
+
+## Setup
+\`\`\`bash
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# Mac/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+\`\`\`
+
+## Usage
+\`\`\`bash
+python analysis.py data/sample.fasta
+\`\`\`
+Output: \`results/gc_content.png\`
+
+## Data
+Large data files are not in the repo. Download them [here](https://example.com/data) and put them in \`data/raw/\`.
+
+## Course
+BME 201 – Computational Biology, Fall 2026`), { plain: true, label: "README.md" }),
+    N("tip", t("💡 requirements.txt", "💡 requirements.txt"),
+      "Projende kullandığın paketleri alt alta yazdığın basit bir dosya. Örneğin <code>numpy</code>, <code>pandas</code>, <code>matplotlib</code>, <code>biopython</code>. Elle yazmak en temizi.",
+      "A simple file listing the packages your project uses, one per line, e.g. <code>numpy</code>, <code>pandas</code>, <code>matplotlib</code>, <code>biopython</code>. Writing it by hand is cleanest."),
+    P("Kaydet, sonra commit ve push yap. Artık <code>-u origin main</code> gerekmiyor:", "Save, then commit and push. No need for <code>-u origin main</code> anymore:"),
+    C(t(`git add README.md
+git commit -m "README eklendi"
+git push`, `git add README.md
+git commit -m "Add README"
+git push`)),
+  ],
+  expected: { text: t("GitHub'da repo sayfasını yenile. Dosya listesinin altında başlıkları ve maddeleriyle biçimlenmiş README görünür.", "Refresh the repo page on GitHub. Below the file list you'll see the formatted README with headings and bullets.") },
+  errors: [
+    { q: t("README biçimlenmiyor, düz yazı görünüyor", "README shows as plain text"), a: t("Dosya adı tam <code>README.md</code> mi (<code>README.md.txt</code> değil)? <code>#</code> işaretinden sonra boşluk bıraktın mı?", "Is it exactly <code>README.md</code> (not <code>README.md.txt</code>)? Is there a space after <code>#</code>?") },
+    { e: "! [rejected]  main -> main (fetch first)", a: t("README'yi GitHub sitesinde de düzenlediysen önce onu al: <code>git pull</code>, sonra <code>git push</code>.", "If you also edited the README on the GitHub website, get that first: <code>git pull</code>, then <code>git push</code>.") },
+  ],
+  check: [
+    t("README'de proje adı, ne yaptığı, nasıl kurulup çalıştırılacağı var.", "My README has the name, what it does, and how to set up and run it."),
+    t("Ekipteki herkesin adı README'de.", "Every team member's name is in the README."),
+    t("README GitHub'da biçimlenmiş görünüyor.", "The README looks formatted on GitHub."),
+  ],
+},
+{
+  id: "1-12", s: 1,
+  title: t("Public mi, Private mi? Hocana teslim", "Public or private? Submitting to your instructor"),
+  terms: [
+    ["public", t("Herkese açık repo. İnternetteki herkes görebilir (değiştiremez).", "Open to everyone. Anyone can see it (not change it).")],
+    ["private", t("Gizli repo. Sadece sen ve davet ettiklerin görebilir.", "Only you and people you invite can see it.")],
+    ["collaborator", t("Repoya davet ettiğin kişi. Görebilir ve değişiklik gönderebilir.", "Someone you invite. They can see and push changes.")],
+  ],
+  why: t("Ödevini herkes görsün mü, sadece hocan mı? Ödev teslimlerinde, hocan aksini söylemedikçe: <b>Private repo + hocayı collaborator olarak davet et.</b> Böylece başkaları kopyalayamaz. Dönem bitince istersen public yapıp CV'ne ekleyebilirsin.",
+         "Should everyone see your assignment, or just your instructor? For submissions, unless told otherwise: <b>private repo + invite your instructor as a collaborator.</b> That way nobody can copy it. After the term you can make it public for your CV."),
+  body: [
+    TABLE([t("", ""), "Public", "Private"], [
+      [t("Kim görür?", "Who sees it?"), t("Herkes", "Everyone"), t("Sen + davet ettiklerin", "You + invited people")],
+      [t("Ne zaman?", "When?"), t("Portfolyo, açık kaynak, bitmiş proje, GitHub Pages sitesi", "Portfolio, open source, finished projects, GitHub Pages sites"), t("Ödev teslimi, devam eden iş, hassas veri ihtimali", "Assignments, work in progress, possible sensitive data")],
+      [t("Risk", "Risk"), t("Kopyalanabilir; yanlışlıkla yüklenen şifre herkese açık olur", "Can be copied; a leaked password is public"), t("Hoca davet edilmezse göremez (404)", "Instructor can't see it without an invite (404)")],
+    ]),
+    H("Hocana erişim ver (Private repo)", "Give your instructor access (private repo)"),
+    OL(
+      t("Repo sayfasında üst menüden <b>Settings</b> (profil ayarların değil, <b>repo</b>nun Settings'i; dar ekranda <b>…</b> menüsünde olabilir).", "On the repo page, top menu → <b>Settings</b> (the <b>repo</b>'s settings, not your profile; on narrow screens it may be under <b>…</b>)."),
+      t("Sol menüde <b>Collaborators</b> (Access başlığı altında). GitHub şifre/2FA onayı isteyebilir.", "Left menu → <b>Collaborators</b> (under Access). GitHub may ask for password/2FA."),
+      t("<b>Add people</b> → hocanın GitHub kullanıcı adını veya e-postasını yaz → seç → <b>Add … to this repository</b>.", "<b>Add people</b> → type your instructor's GitHub username or email → select → <b>Add … to this repository</b>."),
+      t("Hoca e-postadaki daveti kabul edene kadar “Pending invite” görünür. Davet <b>7 gün</b> geçerli; süresi dolarsa tekrar gönder.", "It shows “Pending invite” until accepted. Invitations expire after <b>7 days</b>; resend if needed."),
+    ),
+    H("Teslim linki", "Submission link"),
+    P("Teslim ettiğin şey repo adresi: <code>https://github.com/KULLANICI_ADIN/REPO_ADI</code>. Teslim anını sabitlemek istersen bir <b>etiket (tag)</b> koy. Sonra değişiklik yapsan bile hocan teslim halini görebilir:",
+      "You submit the repo address: <code>https://github.com/YOUR_USERNAME/REPO_NAME</code>. To freeze the submitted version, add a <b>tag</b>. Even if you change things later, your instructor can see the submitted state:"),
+    C(t(`git tag teslim-1
+git push origin teslim-1
+# Etiket linki: https://github.com/KULLANICI_ADIN/REPO_ADI/tree/teslim-1`,
+`git tag submission-1
+git push origin submission-1
+# Tag link: https://github.com/YOUR_USERNAME/REPO_NAME/tree/submission-1`)),
+    C(t(`Merhaba Hocam,
+
+BYM 201 proje teslimimiz: https://github.com/KULLANICI_ADIN/REPO_ADI
+Teslim sürümü: https://github.com/KULLANICI_ADIN/REPO_ADI/tree/teslim-1
+
+Repo private; sizi collaborator olarak davet ettik (GitHub kullanıcı adınız: HOCANIN_KULLANICI_ADI).
+Çalıştırma talimatları README dosyasındadır.
+
+Ekip: Ayşe Yılmaz, Mehmet Demir, ...
+İyi çalışmalar.`,
+`Dear Professor,
+
+Our BME 201 project: https://github.com/YOUR_USERNAME/REPO_NAME
+Submitted version: https://github.com/YOUR_USERNAME/REPO_NAME/tree/submission-1
+
+The repo is private; we invited you as a collaborator (your GitHub username: INSTRUCTOR_USERNAME).
+Instructions for running it are in the README.
+
+Team: Ayse Yilmaz, Mehmet Demir, ...
+Best regards.`), { plain: true, label: t("Teslim e-postası şablonu", "Submission email template") }),
+    H("Görünürlüğü sonradan değiştirme", "Changing visibility later"),
+    P("Repo → <b>Settings → General</b> → sayfanın en altında <b>Danger Zone → Change visibility</b> → onay için repo adını yaz.",
+      "Repo → <b>Settings → General</b> → bottom of the page <b>Danger Zone → Change visibility</b> → type the repo name to confirm."),
+    N("warn", t("⚠️ Private → Public yapmadan önce", "⚠️ Before going private → public"),
+      "Public yapınca <b>geçmişteki tüm commit'ler</b> de görünür olur. Geçmişte bir şifre veya <code>.env</code> commit edildiyse önce 1.13'e bak.",
+      "Making it public exposes <b>every past commit</b> too. If a password or <code>.env</code> was ever committed, see 1.13 first."),
+  ],
+  expected: {
+    code: " * [new tag]         teslim-1 -> teslim-1",
+    text: t("Settings → Collaborators'ta hocanın adı “Pending invite” veya (kabul ettiyse) listede görünür. GitHub'da “Tags” altında etiketin var.", "Settings → Collaborators shows your instructor as “Pending invite” or (once accepted) in the list. Your tag appears under “Tags” on GitHub."),
+  },
+  errors: [
+    { q: t("Settings sekmesini göremiyorum", "I can't see the Settings tab"), a: t("Repo sahibi sen değilsin (sadece sahibi görür) ya da ekran dar, <b>…</b> menüsüne bak.", "You're not the owner (only owners see it) or the screen is narrow; look under <b>…</b>.") },
+    { q: t("Hoca linke tıklayınca 404 görüyor", "Instructor sees a 404"), a: t("Private repoda davet kabul edilmeden 404 normaldir. Davetin kabul edildiğinden ve hocanın doğru hesapla giriş yaptığından emin ol.", "On a private repo, a 404 before accepting the invite is normal. Make sure the invite was accepted and they're logged into the right account.") },
+    { q: t("Hocanın kullanıcı adı bulunamıyor", "Can't find the instructor's username"), a: t("Kullanıcı adını hocana sor ya da GitHub'a kayıtlı e-postasıyla dene.", "Ask them for their username or try their GitHub email.") },
+  ],
+  check: [
+    t("Repo görünürlüğünü bilinçli seçtim (ödevse Private).", "I chose visibility on purpose (private for assignments)."),
+    t("Hocamı collaborator olarak davet ettim (private ise).", "I invited my instructor as a collaborator (if private)."),
+    t("Teslim linkini (ve isteğe bağlı etiketi) hazırladım.", "I prepared the submission link (and optional tag)."),
+  ],
+},
+{
+  id: "1-13", s: 1,
+  title: t("Güvenlik: asla commit etme!", "Security: never commit these!"),
+  terms: [
+    [t("API anahtarı", "API key"), t("Bir servise (NCBI, OpenAI, bulut vb.) program üzerinden erişmek için kullanılan gizli şifre.", "A secret password your code uses to access a service (NCBI, OpenAI, cloud, etc.).")],
+    [".env", t("Gizli bilgileri koddan ayrı tuttuğun dosya. <code>.gitignore</code>'da olmalı.", "A file that keeps secrets out of your code. Must be in <code>.gitignore</code>.")],
+    ["KVKK", t("Kişisel Verilerin Korunması Kanunu. Hasta/gönüllü verisini paylaşmak yasal sorumluluk doğurur.", "Turkish personal data protection law (like GDPR). Sharing patient/volunteer data has legal consequences.")],
+  ],
+  why: t("GitHub'a giden her şey (özellikle public repoda) dakikalar içinde botlar tarafından taranır. Bir kez push edilen bilgi <b>geçmişte kalır</b>; dosyayı sonradan silmek yetmez. Biyomühendislikte bu, hasta verisi gibi çok ciddi sonuçlar doğurabilecek bilgileri de kapsar.",
+         "Everything pushed to GitHub (especially public) gets scanned by bots within minutes. Once pushed, it <b>stays in history</b>; deleting the file later isn't enough. In bioengineering this includes things like patient data, which can have very serious consequences."),
+  body: [
+    N("danger", t("⛔ ASLA commit etme", "⛔ NEVER commit"),
+      "<ul><li>Şifreler, API anahtarları, token'lar (<code>ghp_…</code>, <code>sk-…</code>, NCBI API key…)</li><li><code>.env</code> dosyası</li><li><b>Kişisel veri:</b> hasta verisi, TC kimlik no, gönüllü isimleri, anonimleştirilmemiş klinik/genetik veri</li><li>Hocanın veya laboratuvarın paylaşılmasına izin vermediği veri setleri</li></ul>",
+      "<ul><li>Passwords, API keys, tokens (<code>ghp_…</code>, <code>sk-…</code>, NCBI API key…)</li><li>The <code>.env</code> file</li><li><b>Personal data:</b> patient data, national ID numbers, volunteer names, non-anonymised clinical/genetic data</li><li>Datasets your instructor or lab hasn't allowed you to share</li></ul>"),
+    H("Doğru yöntem: .env + python-dotenv", "The right way: .env + python-dotenv"),
+    C(t("# .env (bu dosya .gitignore'da!)\nNCBI_API_KEY=buraya-kendi-anahtarin", "# .env (this file is in .gitignore!)\nNCBI_API_KEY=your-own-key-here"), { label: ".env", noph: true }),
+    C(t(`# Önce terminalde: pip install python-dotenv
+import os
+from dotenv import load_dotenv
+
+load_dotenv()                       # .env dosyasını okur
+api_key = os.getenv("NCBI_API_KEY")  # anahtar kodun içinde yazmaz`,
+`# First, in the terminal: pip install python-dotenv
+import os
+from dotenv import load_dotenv
+
+load_dotenv()                       # reads the .env file
+api_key = os.getenv("NCBI_API_KEY")  # the key is not written in your code`), { label: t("analiz.py", "analysis.py"), noph: true }),
+    P("💡 Ekip arkadaşların hangi değişkenlere ihtiyaç olduğunu bilsin diye değerleri boş bir <code>.env.example</code> dosyası commit edebilirsin.",
+      "💡 Commit a <code>.env.example</code> with empty values so teammates know which variables they need."),
+    H("Yanlışlıkla commit ettiysem?", "I committed it by accident!"),
+    P("<b>Durum 1: Henüz push etmedin</b> ve dosya <b>son</b> commit'te:", "<b>Case 1: not pushed yet</b> and the file is in the <b>last</b> commit:"),
+    C(t(`# Dosyayı takipten çıkar (bilgisayarından silinmez)
+git rm --cached .env
+# .env satırının .gitignore'da olduğundan emin ol, sonra:
+git add .gitignore
+# Son commit'i .env olmadan yeniden yaz
+git commit --amend --no-edit`,
+`# Stop tracking the file (it stays on your computer)
+git rm --cached .env
+# Make sure .env is in .gitignore, then:
+git add .gitignore
+# Rewrite the last commit without .env
+git commit --amend --no-edit`)),
+    P("<b>Durum 2: Push ettin.</b>", "<b>Case 2: already pushed.</b>"),
+    OL(
+      t("<b>Anahtarı HEMEN iptal et / yenile</b> (servisin sitesinden). En önemli adım bu. GitHub'dan silmek yetmez, anahtar geçmişte durur ve botlar dakikalar içinde bulur.", "<b>Revoke / regenerate the key IMMEDIATELY</b> (on the service's website). This is the most important step. Deleting from GitHub isn't enough: it stays in history and bots find it within minutes."),
+      t("Dosyayı takipten çıkar: <code>git rm --cached .env</code>, <code>.gitignore</code>'a ekle, commit, push.", "Stop tracking it: <code>git rm --cached .env</code>, add to <code>.gitignore</code>, commit, push."),
+      t("Geçmişten tamamen silmek ileri seviye bir iş (git filter-repo). <b>Hocana/asistana danış.</b> Yeni ve küçük bir ödev reposuysa en basit yol: GitHub'daki repoyu sil, temiz bir repoyla baştan başla.", "Erasing it from history is advanced (git filter-repo). <b>Ask your instructor/TA.</b> For a new, small assignment repo the simplest fix is to delete the GitHub repo and start fresh."),
+      t("<b>Kişisel/hasta verisi</b> push edildiyse repoyu hemen private yap ya da sil ve <b>hocana hemen bildir.</b>", "If <b>personal/patient data</b> was pushed: make the repo private or delete it right away and <b>tell your instructor immediately.</b>"),
+    ),
+    N("tip", t("🛡️ GitHub push protection", "🛡️ GitHub push protection"),
+      "GitHub bazen bilinen anahtar biçimlerini fark edip push'u <b>engeller</b> (<code>GH013</code> / “Push cannot contain secrets”). Bu seni kurtarır. Yukarıdaki Durum 1'i uygula, sonra tekrar push et.",
+      "GitHub sometimes recognises known key formats and <b>blocks</b> the push (<code>GH013</code> / “Push cannot contain secrets”). That saves you. Apply Case 1 above, then push again."),
+  ],
+  expected: { text: t("<code>git status</code> <code>.env</code>'i göstermez. GitHub'daki dosya listesinde <code>.env</code> yok. Kodda şifre/anahtar yazmıyor.", "<code>git status</code> doesn't show <code>.env</code>. There's no <code>.env</code> on GitHub. No password/key is written in your code.") },
+  errors: [
+    { e: "remote: error: GH013: Repository rule violations found ... Push cannot contain secrets", a: t("Push protection anahtarı yakaladı. Durum 1'i uygula, sonra tekrar push et. Anahtarı yine de yenilemek iyi olur.", "Push protection caught a key. Apply Case 1, then push again. Regenerating the key is still a good idea.") },
+    { e: "You asked to amend the most recent commit, but doing so would make it empty.", a: t("Son commit'te sadece <code>.env</code> varmış. O commit'i tamamen geri al (dosyaların yerinde kalır, <code>.env</code> artık takip edilmez):", "The last commit contained only <code>.env</code>. Undo that commit entirely (your files stay; <code>.env</code> is no longer tracked):"), fix: "git reset HEAD~1" },
+    { q: t("<code>git rm --cached</code> dosyamı sildi mi?", "Did <code>git rm --cached</code> delete my file?"), a: t("Hayır. <code>--cached</code> sadece Git'in takibinden çıkarır; dosya bilgisayarında durur.", "No. <code>--cached</code> only removes it from Git's tracking; the file stays on your computer.") },
+  ],
+  check: [
+    t("Kodumda şifre veya API anahtarı yazmıyor.", "No password or API key is written in my code."),
+    t("<code>.env</code> dosyası <code>.gitignore</code>'da.", "<code>.env</code> is in <code>.gitignore</code>."),
+    t("Repoda kişisel/hasta verisi yok.", "There's no personal/patient data in the repo."),
+    t("Yanlışlıkla push edersem ilk işin anahtarı iptal etmek olduğunu biliyorum.", "I know that if I push a secret, the first job is to revoke it."),
+  ],
+},
+{
+  id: "1-14", s: 1,
+  title: t("✅ Teslime hazır mıyım?", "✅ Am I ready to submit?"),
+  terms: [],
+  why: t("Teslimden önce son kontrol. Aşağıdaki komutları çalıştır ve listedeki her maddeyi tikle. Hepsi tamamsa projen teslime hazır!",
+         "Final check before submitting. Run the commands below and tick every item. If everything's ticked, you're ready!"),
+  body: [
+    C(t(`# Kaydedilmemiş değişiklik var mı?
+git status
+# Son commit'ler
+git log --oneline -3
+# GitHub adresi doğru mu?
+git remote -v`,
+`# Any unsaved changes?
+git status
+# Latest commits
+git log --oneline -3
+# Is the GitHub URL right?
+git remote -v`)),
+  ],
+  expected: {
+    code: `On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean`,
+    text: t("“up to date” + “working tree clean” = her şey commit edilmiş ve GitHub'a gönderilmiş.", "“up to date” + “working tree clean” = everything is committed and pushed."),
+  },
+  errors: [
+    { e: "Your branch is ahead of 'origin/main' by 1 commit.", a: t("Commit var ama push edilmemiş: <code>git push</code>.", "You have a commit that isn't pushed: <code>git push</code>.") },
+    { e: "Changes not staged for commit:", a: t("Kaydedilmemiş değişiklik var: <code>git add .</code> → <code>git commit -m \"...\"</code> → <code>git push</code>.", "Uncommitted changes: <code>git add .</code> → <code>git commit -m \"...\"</code> → <code>git push</code>.") },
+  ],
+  check: [
+    t("<code>git status</code>: “working tree clean” ve “up to date”.", "<code>git status</code>: “working tree clean” and “up to date”."),
+    t("GitHub'da son commit mesajım görünüyor.", "My latest commit message shows on GitHub."),
+    t("README var; proje adı, açıklama, kurulum ve çalıştırma doğru.", "README exists; name, description, setup and run steps are correct."),
+    t("<code>.gitignore</code> var; GitHub'da <code>__pycache__</code>, <code>.venv</code>, <code>.ipynb_checkpoints</code> yok.", "<code>.gitignore</code> exists; no <code>__pycache__</code>, <code>.venv</code>, <code>.ipynb_checkpoints</code> on GitHub."),
+    t("<code>.env</code>, şifre, API anahtarı, kişisel/hasta verisi yok.", "No <code>.env</code>, passwords, API keys or personal/patient data."),
+    t("100 MB'tan büyük dosya yok.", "No file larger than 100 MB."),
+    t("Private ise hocam collaborator olarak davet edildi.", "If private, my instructor is invited as a collaborator."),
+    t("Ekipteki herkesin adı README'de.", "Every team member is named in the README."),
+    t("Teslim linkini hocama gönderdim.", "I sent the submission link to my instructor."),
+  ],
+},
+
+/* ---------------- OTURUM 2 ---------------- */
+{
+  id: "2-1", s: 2,
+  title: t("Günlük döngü: değiştir → add → commit → push", "The daily loop: edit → add → commit → push"),
+  terms: [
+    ["working tree", t("Klasöründeki dosyaların şu anki hali (çalışma alanı).", "The current state of files in your folder.")],
+  ],
+  why: t("Proje GitHub'da. Bundan sonra her gün aynı 4 hamleyi yapacaksın. Bir işi bitirdiğinde commit, oturum sonunda push. Bilgisayarın bozulsa bile işin GitHub'da güvende olur.",
+         "Your project is on GitHub. From now on, every day is the same 4 moves. Commit when you finish a piece of work, push at the end of a session, so your work is safe even if your laptop dies."),
+  body: [
+    HTML(`<div class="flow"><span>✏️ Dosyayı değiştir ve kaydet</span><b>→</b><span class="k">git add</span><b>→</b><span class="k">git commit</span><b>→</b><span class="k">git push</span><b>→</b><span>☁️ GitHub</span></div>`,
+         `<div class="flow"><span>✏️ Edit and save a file</span><b>→</b><span class="k">git add</span><b>→</b><span class="k">git commit</span><b>→</b><span class="k">git push</span><b>→</b><span>☁️ GitHub</span></div>`),
+    C(t(`# (Ekipte çalışıyorsan önce en güncel hali al)
+git pull
+# ... kodunu yaz, dosyayı KAYDET ...
+git status
+# Tek dosya ekle (hepsi için: git add .)
+git add analiz.py
+git commit -m "GC oranı hesaplama fonksiyonu ekle"
+git push`,
+`# (If you work in a team, get the latest first)
+git pull
+# ... write your code, SAVE the file ...
+git status
+# Add one file (or everything: git add .)
+git add analysis.py
+git commit -m "Add GC content function"
+git push`)),
+    TABLE([t("Ne zaman?", "When?"), t("Ne yap?", "Do what?")], [
+      [t("Küçük, anlamlı bir işi bitirdin (bir fonksiyon, bir düzeltme)", "You finished a small, meaningful piece (a function, a fix)"), "<code>add</code> + <code>commit</code>"],
+      [t("Çalışma oturumunun sonu / bilgisayarı kapatmadan önce", "End of a work session / before closing your laptop"), "<code>push</code>"],
+      [t("Çalışmaya başlarken (ekipte)", "Starting work (in a team)"), "<code>pull</code>"],
+    ]),
+  ],
+  expected: {
+    code: t(`[main 8b1d0e4] GC oranı hesaplama fonksiyonu ekle
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+...
+To https://github.com/KULLANICI_ADIN/REPO_ADI.git
+   3f2a91c..8b1d0e4  main -> main`, `[main 8b1d0e4] Add GC content function
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+...
+To https://github.com/YOUR_USERNAME/REPO_NAME.git
+   3f2a91c..8b1d0e4  main -> main`),
+  },
+  errors: [
+    { e: "nothing to commit, working tree clean", a: t("Değişiklik yok ya da <b>dosyayı kaydetmeyi unuttun</b> (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>S</kbd>). En sık yapılan hata!", "No changes, or <b>you forgot to save the file</b> (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>S</kbd>). The most common mistake!") },
+    { e: "Changes not staged for commit:", a: t("Commit'ten önce <code>git add</code> yapmadın.", "You didn't <code>git add</code> before committing.") },
+    { e: "Your branch is ahead of 'origin/main' by 2 commits.", a: t("Commit'lerin GitHub'a gitmemiş: <code>git push</code>.", "Your commits aren't on GitHub yet: <code>git push</code>.") },
+  ],
+  check: [
+    t("Bir dosyayı değiştirip kaydettim.", "I edited and saved a file."),
+    t("add → commit → push döngüsünü tamamladım.", "I completed add → commit → push."),
+    t("Değişikliği GitHub'da gördüm.", "I saw the change on GitHub."),
+  ],
+},
+{
+  id: "2-2", s: 2,
+  title: t("İyi commit mesajı yazma", "Writing good commit messages"),
+  terms: [],
+  why: t("3 ay sonra “bu hatayı ne zaman ekledik?” diye bakarken tek kaynağın commit mesajları olacak. Hocan da geçmişe bakıp ekipte kimin ne yaptığını görebilir.",
+         "Three months from now, when you ask “when did we add this bug?”, commit messages are your only source. Your instructor can also see who did what."),
+  body: [
+    UL(
+      t("<b>Kısa</b> tut: yaklaşık 50 karakter.", "Keep it <b>short</b>: about 50 characters."),
+      t("<b>Ne yaptığını</b> söyle: “düzeltme” değil, <i>neyi</i> düzelttin?", "Say <b>what you did</b>: not “fix”, but fix <i>what</i>?"),
+      t("<b>Bir commit = bir iş.</b> Üç farklı şeyi tek commit'e sıkıştırma.", "<b>One commit = one job.</b> Don't cram three things into one."),
+      t("Ekipçe tek bir tarz seçin. Ör. emir kipi: “… ekle”, “… düzelt”.", "Pick one style as a team, e.g. imperative: “Add …”, “Fix …”."),
+    ),
+    TABLE([t("❌ Kötü", "❌ Bad"), t("✅ İyi", "✅ Good")], [
+      ["güncelleme", t("GC oranı hesaplayan fonksiyon ekle", "Add function to compute GC content")],
+      ["düzeltme", t("FASTA okurken boş satır hatasını düzelt", "Fix crash on empty lines when reading FASTA")],
+      ["asdfgh", t("Grafik eksen etiketlerini Türkçeleştir", "Translate plot axis labels")],
+      ["son hali", t("README'ye kurulum adımlarını ekle", "Add setup steps to README")],
+      [t("ödev bitti!!!", "done!!!"), t("Sonuç tablosunu CSV olarak kaydet", "Save results table as CSV")],
+    ]),
+    P("Daha uzun açıklama gerekiyorsa ikinci bir <code>-m</code> ekle (ilk satır başlık, ikincisi ayrıntı):", "Need more detail? Add a second <code>-m</code> (first is the title, second the details):"),
+    C(t(`git commit -m "Eşik değerini 0.05'ten 0.01'e düşür" -m "Hoca yanlış pozitiflerin fazla olduğunu söyledi, Bonferroni düzeltmesine uygun hale getirdik."`,
+        `git commit -m "Lower threshold from 0.05 to 0.01" -m "Too many false positives; aligned with Bonferroni correction as suggested."`)),
+  ],
+  expected: { text: t("<code>git log --oneline</code> çıktın okunabilir bir proje günlüğü gibi görünmeli.", "<code>git log --oneline</code> should read like a clear project diary.") },
+  errors: [
+    { q: t("Mesajda yazım hatası yaptım (henüz push etmedim)", "Typo in the message (not pushed yet)"), a: t("Son commit'in mesajını düzelt:", "Fix the last commit's message:"), fix: t(`git commit --amend -m "Doğru mesaj"`, `git commit --amend -m "Correct message"`) },
+    { q: t("Push ettikten sonra fark ettim", "Noticed after pushing"), a: t("Olduğu gibi bırak. Push edilmiş commit'i <code>--amend</code> ile değiştirmek ekipte sorun çıkarır.", "Leave it. Amending a pushed commit causes trouble for the team.") },
+  ],
+  check: [
+    t("İyi ve kötü commit mesajı arasındaki farkı anladım.", "I understand good vs bad commit messages."),
+    t("Ekipçe bir mesaj tarzında anlaştık.", "We agreed on a message style as a team."),
+  ],
+},
+{
+  id: "2-3", s: 2,
+  title: t("git pull, log ve diff", "git pull, log and diff"),
+  terms: [
+    ["pull", t("GitHub'daki yeni commit'leri bilgisayarına al ve birleştir.", "Get new commits from GitHub and merge them into your copy.")],
+    ["diff", t("İki hal arasındaki fark: hangi satır eklendi, hangisi silindi.", "The difference between two states: which lines were added or removed.")],
+  ],
+  why: t("<code>pull</code> ekip arkadaşlarının (ya da başka bilgisayarda senin) gönderdiklerini getirir. <code>log</code> geçmişi, <code>diff</code> ise neyi değiştirdiğini gösterir. Commit etmeden önce <code>diff</code>'e bakmak iyi bir alışkanlıktır.",
+         "<code>pull</code> brings what teammates (or you on another computer) pushed. <code>log</code> shows history, <code>diff</code> shows what you changed. Checking <code>diff</code> before committing is a great habit."),
+  body: [
+    C(t(`# GitHub'daki son değişiklikleri al
+git pull
+# Geçmişi kısa listele
+git log --oneline
+# Sadece son 5 kayıt
+git log --oneline -5
+# Henüz add etmediğin değişiklikler
+git diff
+# add ettiğin ama commit etmediğin değişiklikler
+git diff --staged`,
+`# Get the latest changes from GitHub
+git pull
+# Short history
+git log --oneline
+# Only the last 5
+git log --oneline -5
+# Changes you haven't added yet
+git diff
+# Changes you've added but not committed
+git diff --staged`)),
+    H("diff nasıl okunur?", "How to read a diff"),
+    { type: "diff", code: `--- a/analiz.py
++++ b/analiz.py
+@@ -3,4 +3,4 @@
+ def gc_orani(dizi):
+-    return (dizi.count("G") + dizi.count("C")) / len(dizi)
++    dizi = dizi.upper()
++    return (dizi.count("G") + dizi.count("C")) / len(dizi) * 100` },
+    P("<code>-</code> ile başlayan (kırmızı) satır silinmiş, <code>+</code> ile başlayan (yeşil) satır eklenmiş.", "Lines starting with <code>-</code> (red) were removed, <code>+</code> (green) were added."),
+    N("warn", t("⌨️ Ekran takıldı mı?", "⌨️ Screen stuck?"),
+      "Çıktı uzunsa <code>log</code> ve <code>diff</code> bir sayfalayıcıda açılır ve altta <code>:</code> veya <code>(END)</code> görürsün. Ok tuşlarıyla gez, çıkmak için <kbd>q</kbd>.",
+      "Long output of <code>log</code> and <code>diff</code> opens in a pager; you'll see <code>:</code> or <code>(END)</code> at the bottom. Scroll with arrows, press <kbd>q</kbd> to exit."),
+  ],
+  expected: {
+    code: t(`Already up to date.
+
+8b1d0e4 (HEAD -> main, origin/main) GC oranı hesaplama fonksiyonu ekle
+3f2a91c İlk commit: proje dosyaları eklendi`,
+`Already up to date.
+
+8b1d0e4 (HEAD -> main, origin/main) Add GC content function
+3f2a91c First commit: add project files`),
+    text: t("Yeni bir şey varsa <code>pull</code> “Fast-forward” ve değişen dosyaları listeler.", "If there's something new, <code>pull</code> shows “Fast-forward” and lists changed files."),
+  },
+  errors: [
+    { e: "error: Your local changes to the following files would be overwritten by merge:", a: t("Kaydedilmemiş değişikliklerin var. Önce <code>add</code> + <code>commit</code> yap, sonra <code>git pull</code>.", "You have uncommitted changes. <code>add</code> + <code>commit</code> first, then <code>git pull</code>.") },
+    { e: "CONFLICT (content): Merge conflict in ...", a: t("İki kişi aynı satırı değiştirmiş. Bkz. <a href=\"#3-4\">3.4 Merge conflict</a>.", "Two people changed the same line. See <a href=\"#3-4\">3.4 Merge conflict</a>.") },
+    { e: "fatal: Need to specify how to reconcile divergent branches.", a: t("1.5'teki <code>git config --global pull.rebase false</code> ayarını yap, sonra tekrar <code>git pull</code>.", "Set <code>git config --global pull.rebase false</code> from 1.5, then <code>git pull</code> again.") },
+  ],
+  check: [
+    t("<code>git pull</code> çalıştırdım.", "I ran <code>git pull</code>."),
+    t("<code>git log --oneline</code> ile geçmişi gördüm.", "I saw history with <code>git log --oneline</code>."),
+    t("Bir dosyayı değiştirip <code>git diff</code> ile farkı okudum.", "I changed a file and read it with <code>git diff</code>."),
+    t("Sayfalayıcıdan <kbd>q</kbd> ile çıkmayı biliyorum.", "I know <kbd>q</kbd> exits the pager."),
+  ],
+},
+{
+  id: "2-4", s: 2,
+  title: t("Hata yapınca geri alma", "Undoing mistakes"),
+  terms: [
+    ["restore", t("Dosyayı son kayıtlı haline döndür veya hazırlık listesinden çıkar.", "Return a file to its last saved state, or unstage it.")],
+    ["revert", t("Eski bir commit'in tersini yapan yeni bir commit oluşturur. Geçmiş silinmez.", "Creates a new commit that undoes an old one. History is kept.")],
+  ],
+  why: t("Git'in en güzel yanı: hata yapmaktan korkmazsın. Ama hangi durumda hangi komutu kullanacağını bilmek gerekir. Aşağıdaki tablo bir “acil durum kartı”.",
+         "Git's best feature: you're not afraid of mistakes. But you need to know which command fits which situation. The table below is your “emergency card”."),
+  body: [
+    TABLE([t("Durum", "Situation"), t("Komut", "Command"), t("Not", "Note")], [
+      [t("Dosyayı bozdum, son commit'teki haline dönmek istiyorum (add etmedim)", "I broke a file; I want it back to the last commit (not added)"), "<code>git restore analiz.py</code>", t("⚠️ Kaydetmediğin değişiklikler kalıcı olarak gider", "⚠️ Uncommitted changes are gone for good")],
+      [t("Yanlış dosyayı <code>add</code> ettim", "I <code>add</code>ed the wrong file"), "<code>git restore --staged dosya</code>", t("Dosyan değişmez, sadece listeden çıkar", "File unchanged, just unstaged")],
+      [t("Son commit mesajı yanlış (push etmedim)", "Last commit message is wrong (not pushed)"), "<code>git commit --amend -m \"...\"</code>", t("Push ettiysen kullanma", "Don't use if pushed")],
+      [t("Push ettiğim bir commit'i geri almak istiyorum", "I want to undo a pushed commit"), "<code>git revert --no-edit HASH</code>", t("Güvenli: yeni bir “geri alma” commit'i ekler", "Safe: adds a new “undo” commit")],
+    ]),
+    C(t(`# 1) Bozduğun dosyayı son commit haline döndür
+git restore analiz.py
+
+# 2) Yanlışlıkla add ettiğin dosyayı listeden çıkar
+git restore --staged veri.csv
+
+# 3) Push edilmiş bir commit'i geri al
+git log --oneline
+# geri almak istediğin commit'in kodunu (hash) kopyala:
+git revert --no-edit COMMIT_HASH
+git push`,
+`# 1) Restore a broken file to the last commit
+git restore analysis.py
+
+# 2) Unstage a file you added by mistake
+git restore --staged data.csv
+
+# 3) Undo a pushed commit
+git log --oneline
+# copy the hash of the commit you want to undo:
+git revert --no-edit COMMIT_HASH
+git push`)),
+    N("danger", t("⛔ git reset --hard: dikkat!", "⛔ git reset --hard: careful!"),
+      "İnternette sık görürsün ama <b>commit edilmemiş tüm değişiklikleri kalıcı olarak siler</b> ve push edilmiş geçmişle birlikte kullanılırsa ekibin işini bozar. Ne yaptığından %100 emin değilsen <b>kullanma</b>; yukarıdaki güvenli komutlar yeterli.",
+      "You'll see it online a lot, but it <b>permanently deletes all uncommitted changes</b> and, combined with pushed history, can wreck your team's work. Unless you're 100% sure, <b>don't use it</b>; the safe commands above are enough."),
+  ],
+  expected: {
+    code: t(`[main 9c2e7f1] Revert "Grafik rengini değiştir"
+ 1 file changed, 1 insertion(+), 1 deletion(-)`, `[main 9c2e7f1] Revert "Change plot colour"
+ 1 file changed, 1 insertion(+), 1 deletion(-)`),
+    text: t("<code>restore</code> bir şey yazmaz; <code>git status</code> ile kontrol et. <code>revert</code> yukarıdaki gibi yeni bir commit oluşturur.", "<code>restore</code> prints nothing; check with <code>git status</code>. <code>revert</code> creates a new commit like the one above."),
+  },
+  errors: [
+    { e: "error: pathspec 'analiz.py' did not match any file(s) known to git", a: t("Dosya adı yanlış ya da başka klasördesin. <code>git status</code>'taki adı aynen kullan.", "Wrong file name or wrong folder. Use the exact name from <code>git status</code>.") },
+    { e: "git: 'restore' is not a git command.", a: t("Git çok eski. 1.3'teki gibi güncelle.", "Your Git is too old. Update it as in 1.3.") },
+    { q: t("revert sırasında CONFLICT çıktı", "CONFLICT during revert"), a: t("Çakışmayı 3.4'teki gibi çöz ya da vazgeçmek için: <code>git revert --abort</code>.", "Resolve it as in 3.4, or cancel with <code>git revert --abort</code>.") },
+  ],
+  check: [
+    t("Bir dosyayı bozup <code>git restore</code> ile geri getirdim.", "I broke a file and brought it back with <code>git restore</code>."),
+    t("<code>git restore --staged</code> ile bir dosyayı listeden çıkardım.", "I unstaged a file with <code>git restore --staged</code>."),
+    t("<code>git revert</code>'ün geçmişi silmediğini anladım.", "I understand <code>git revert</code> doesn't delete history."),
+    t("<code>reset --hard</code>'ın tehlikeli olduğunu biliyorum.", "I know <code>reset --hard</code> is dangerous."),
+  ],
+},
+{
+  id: "2-5", s: 2,
+  title: t("Sık hatalar ve çözümleri", "Common errors and fixes"),
+  terms: [],
+  why: t("Herkesin başına gelen 5 hata. Hata mesajını burada ara, çözümü uygula. Hata mesajları korkutucu görünür ama genelde ne yapman gerektiğini söyler; sakin kafayla oku.",
+         "5 errors everyone hits. Find your message here and apply the fix. Error messages look scary but usually tell you what to do; read them calmly."),
+  body: [
+    H("1) Push reddedildi: “rejected / non-fast-forward”", "1) Push rejected: “rejected / non-fast-forward”"),
+    { type: "out", code: ` ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to 'https://github.com/...'
+hint: Updates were rejected because the remote contains work that you do not have locally.` },
+    P("<b>Neden:</b> GitHub'da senin bilgisayarında olmayan commit var (arkadaşın push etti ya da web'den düzenledin). <b>Çözüm:</b> önce al, sonra gönder.", "<b>Why:</b> GitHub has commits you don't (a teammate pushed or you edited on the web). <b>Fix:</b> pull first, then push."),
+    C("git pull\ngit push"),
+    H("2) “not a git repository”", "2) “not a git repository”"),
+    { type: "out", code: "fatal: not a git repository (or any of the parent directories): .git" },
+    P("<b>Neden:</b> Proje klasöründe değilsin. <b>Çözüm:</b> <code>pwd</code> ile nerede olduğuna bak, <code>cd</code> ile proje klasörüne gir.", "<b>Why:</b> you're not in the project folder. <b>Fix:</b> check with <code>pwd</code>, <code>cd</code> into the project folder."),
+    H("3) “Permission denied” / 403", "3) “Permission denied” / 403"),
+    { type: "out", code: `remote: Permission to ayse/dna-analiz.git denied to mehmet.
+fatal: unable to access 'https://github.com/ayse/dna-analiz.git/': The requested URL returned error: 403` },
+    P("<b>Neden:</b> Bilgisayarda başka bir GitHub hesabı kayıtlı ya da bu repoya davetli değilsin / daveti kabul etmedin.", "<b>Why:</b> another GitHub account is saved on this computer, or you aren't invited / haven't accepted."),
+    UL(
+      t("Hangi hesap? <code>gh auth status</code>. Yanlışsa <code>gh auth logout</code> → <code>gh auth login</code>.", "Which account? <code>gh auth status</code>. Wrong? <code>gh auth logout</code> → <code>gh auth login</code>."),
+      t("<b>Windows:</b> Başlat → “Kimlik Bilgisi Yöneticisi” (Credential Manager) → Windows Kimlik Bilgileri → <code>git:https://github.com</code> kaydını sil.", "<b>Windows:</b> Start → “Credential Manager” → Windows Credentials → remove <code>git:https://github.com</code>."),
+      t("<b>Mac:</b> “Anahtar Zinciri Erişimi” (Keychain Access) → <code>github.com</code> ara → sil.", "<b>Mac:</b> “Keychain Access” → search <code>github.com</code> → delete."),
+      t("Davetini kabul ettin mi? github.com/notifications veya e-postana bak.", "Did you accept the invite? Check github.com/notifications or your email."),
+      t("<code>Permission denied (publickey)</code> görüyorsan SSH adresi kullanıyorsun; HTTPS'e çevir: <code>git remote set-url origin https://github.com/KULLANICI_ADI/REPO_ADI.git</code>", "Seeing <code>Permission denied (publickey)</code>? You're using an SSH URL; switch to HTTPS: <code>git remote set-url origin https://github.com/USERNAME/REPO_NAME.git</code>"),
+    ),
+    H("4) Büyük dosya reddi", "4) Large file rejected"),
+    { type: "out", code: `remote: error: File data/raw/reads.fastq is 245.31 MB; this exceeds GitHub's file size limit of 100.00 MB
+remote: error: GH001: Large files detected.` },
+    P("<b>Neden:</b> GitHub 100 MB'tan büyük dosyaları kabul etmez (50 MB üstünde uyarır). <b>Çözüm</b> (dosya <b>son</b> commit'teyse):", "<b>Why:</b> GitHub rejects files over 100 MB (warns above 50 MB). <b>Fix</b> (if the file is in the <b>last</b> commit):"),
+    C(t(`# Dosyayı takipten çıkar (bilgisayarında kalır)
+git rm --cached data/raw/reads.fastq
+# .gitignore'a ekle (ör. data/raw/ veya *.fastq), sonra:
+git add .gitignore
+git commit --amend --no-edit
+git push`,
+`# Stop tracking the file (it stays on your computer)
+git rm --cached data/raw/reads.fastq
+# Add it to .gitignore (e.g. data/raw/ or *.fastq), then:
+git add .gitignore
+git commit --amend --no-edit
+git push`)),
+    P("Dosya daha eski bir commit'teyse iş zorlaşır; hocana/asistana danış. (Büyük dosyalar için Git LFS diye bir araç var ama bu dersin kapsamı dışında.)", "If it's in an older commit it gets harder; ask your instructor/TA. (There's a tool called Git LFS for big files, but it's beyond this course.)"),
+    H("5) Yanlış klasörde olmak / yanlış yerde git init", "5) Wrong folder / git init in the wrong place"),
+    P("<code>git status</code> Desktop, Documents, Downloads gibi her şeyi listeliyorsa repo yanlış yerde açılmış. Önce reponun nerede olduğunu bul:", "If <code>git status</code> lists Desktop, Documents, Downloads… the repo was created in the wrong place. Find where it is:"),
+    C("git rev-parse --show-toplevel"),
+    P("Çıktı ev klasörün ise (ör. <code>C:/Users/ayse</code> veya <code>/Users/ayse</code>) ve orada bilerek açtığın bir repo yoksa, o yanlış <code>.git</code> klasörünü sil:", "If it prints your home folder (e.g. <code>C:/Users/ayse</code> or <code>/Users/ayse</code>) and you never meant to create a repo there, delete that wrong <code>.git</code> folder:"),
+    OS("Remove-Item -Recurse -Force ~\\.git", "rm -rf ~/.git", { label: t("⚠️ Sadece ev klasöründeki yanlış .git için", "⚠️ Only for the wrong .git in your home folder") }),
+    N("warn", t("⚠️ Dikkat", "⚠️ Careful"),
+      "Bu komut sadece <b>ev klasöründeki</b> <code>.git</code>'i siler; dosyalarına dokunmaz. Ama proje klasörlerinin içindeki <code>.git</code>'leri silme, yoksa projenin geçmişi gider. Emin değilsen hocana sor.",
+      "This only deletes the <code>.git</code> in your <b>home folder</b>; your files aren't touched. But never delete the <code>.git</code> inside a project folder, or you lose its history. Ask if unsure."),
+  ],
+  expected: { text: t("Hata aldığında önce mesajın son satırlarını oku, sonra burada ya da <a href=\"#faq\">SSS & hata sözlüğü</a>'nde ara.", "When you hit an error, read the last lines first, then look it up here or in the <a href=\"#faq\">FAQ & error dictionary</a>.") },
+  errors: [
+    { q: t("Burada olmayan bir hata", "An error not listed here"), a: t("Mesajın tamamını kopyala, <a href=\"#faq\">hata sözlüğüne</a> bak. Yoksa ekran görüntüsüyle birlikte hocana/asistana gönder; <code>git status</code> çıktısını da ekle.", "Copy the full message and check the <a href=\"#faq\">error dictionary</a>. Otherwise send a screenshot plus your <code>git status</code> output to your instructor/TA.") },
+  ],
+  check: [
+    t("“rejected” hatasında önce <code>pull</code> sonra <code>push</code> yapacağımı biliyorum.", "For “rejected”, I know to <code>pull</code> then <code>push</code>."),
+    t("“not a git repository” görünce <code>pwd</code> ile klasörü kontrol ederim.", "For “not a git repository”, I check my folder with <code>pwd</code>."),
+    t("403 hatasında hangi hesapla giriş yaptığımı kontrol ederim.", "For 403, I check which account I'm logged in with."),
+    t("100 MB üstü dosyaları yüklemem.", "I don't upload files over 100 MB."),
+  ],
+},
+
+/* ---------------- OTURUM 3 ---------------- */
+{
+  id: "3-1", s: 3,
+  title: t("Ekibi kur: collaborator, clone, Issues", "Set up the team: collaborators, clone, Issues"),
+  terms: [
+    ["clone", t("GitHub'daki bir reponun tamamını (geçmişiyle) bilgisayarına kopyala.", "Copy a whole GitHub repo (with history) to your computer.")],
+    ["issue", t("Repodaki yapılacak iş / hata kaydı. Ekibin ortak yapılacaklar listesi.", "A task or bug entry in the repo. The team's shared to-do list.")],
+  ],
+  why: t("Grup projesinde <b>tek bir ortak repo</b> olur: bir kişi oluşturur, diğerlerini davet eder, herkes kendi bilgisayarına kopyalar (clone). İş bölümünü de Issues ile yaparsınız.",
+         "A group project has <b>one shared repo</b>: one person creates it and invites the others, everyone copies it to their computer (clone). You divide the work with Issues."),
+  body: [
+    H("1) Repo sahibi: ekip arkadaşlarını davet et", "1) Repo owner: invite teammates"),
+    P("1.12'deki gibi: Repo → <b>Settings → Collaborators → Add people</b> → her arkadaşın GitHub kullanıcı adı. Herkes daveti e-postasından ya da <a href=\"https://github.com/notifications\" target=\"_blank\" rel=\"noopener\">github.com/notifications</a> sayfasından kabul eder.",
+      "As in 1.12: Repo → <b>Settings → Collaborators → Add people</b> → each teammate's GitHub username. Everyone accepts via email or <a href=\"https://github.com/notifications\" target=\"_blank\" rel=\"noopener\">github.com/notifications</a>."),
+    H("2) Diğerleri: repoyu clone et", "2) Everyone else: clone the repo"),
+    OS(
+      t(`# Repoyu koymak istediğin yere git (ör. Masaüstü)
+cd ~\\Desktop
+git clone https://github.com/SAHIBIN_KULLANICI_ADI/REPO_ADI.git
+cd REPO_ADI`,
+`# Go where you want the repo (e.g. Desktop)
+cd ~\\Desktop
+git clone https://github.com/OWNER_USERNAME/REPO_NAME.git
+cd REPO_NAME`),
+      t(`# Repoyu koymak istediğin yere git (ör. Masaüstü)
+cd ~/Desktop
+git clone https://github.com/SAHIBIN_KULLANICI_ADI/REPO_ADI.git
+cd REPO_ADI`,
+`# Go where you want the repo (e.g. Desktop)
+cd ~/Desktop
+git clone https://github.com/OWNER_USERNAME/REPO_NAME.git
+cd REPO_NAME`)
+    ),
+    N("tip", t("💡 Clone yapınca", "💡 After cloning"),
+      "<code>git init</code>, <code>remote add</code> veya <code>-u</code> gerekmez, hepsi hazır gelir. Doğrudan <code>pull</code> / <code>add</code> / <code>commit</code> / <code>push</code> ile çalışırsın. Clone'u başka bir reponun <b>içinde</b> yapma.",
+      "No <code>git init</code>, <code>remote add</code> or <code>-u</code> needed; it's all set up. Just <code>pull</code> / <code>add</code> / <code>commit</code> / <code>push</code>. Don't clone <b>inside</b> another repo."),
+    H("3) Issues ile iş bölümü", "3) Divide work with Issues"),
+    OL(
+      t("Repo → <b>Issues</b> sekmesi → <b>New issue</b>.", "Repo → <b>Issues</b> tab → <b>New issue</b>."),
+      t("Başlık: “FASTA okuyucu boş satırda çöküyor” gibi net bir cümle. Açıklamaya ayrıntı yaz.", "Title: a clear sentence like “FASTA reader crashes on empty lines”. Add details in the description."),
+      t("Sağda <b>Assignees</b>: işi kim yapacak? <b>Labels</b>: <code>bug</code> (hata), <code>enhancement</code> (yeni özellik)…", "On the right, <b>Assignees</b>: who'll do it? <b>Labels</b>: <code>bug</code>, <code>enhancement</code>…"),
+      t("Her issue bir numara alır (#3). Commit veya PR açıklamasına <code>Fixes #3</code> yazarsan, değişiklik main'e birleştiğinde issue otomatik kapanır.", "Each issue gets a number (#3). Write <code>Fixes #3</code> in a commit or PR description and the issue closes automatically when merged into main."),
+    ),
+    P("Issues sekmesi görünmüyorsa: Settings → General → Features → <b>Issues</b> kutusunu işaretle.", "No Issues tab? Settings → General → Features → tick <b>Issues</b>."),
+  ],
+  expected: {
+    code: t(`Cloning into 'REPO_ADI'...
+remote: Enumerating objects: 12, done.
+remote: Counting objects: 100% (12/12), done.
+Receiving objects: 100% (12/12), done.`, `Cloning into 'REPO_NAME'...
+remote: Enumerating objects: 12, done.
+remote: Counting objects: 100% (12/12), done.
+Receiving objects: 100% (12/12), done.`),
+    text: t("Klasör oluştu ve <code>git status</code> “up to date with 'origin/main'” diyor.", "The folder exists and <code>git status</code> says “up to date with 'origin/main'”."),
+  },
+  errors: [
+    { e: "remote: Repository not found.", a: t("Private repoda davet kabul edilmemiş olabilir ya da adres yanlış.", "On a private repo the invite may not be accepted yet, or the URL is wrong.") },
+    { e: t("fatal: destination path 'REPO_ADI' already exists and is not an empty directory.", "fatal: destination path 'REPO_NAME' already exists and is not an empty directory."), a: t("Bu adda klasör zaten var. Başka yere git ya da eskisini yeniden adlandır.", "A folder with that name exists. Go elsewhere or rename the old one.") },
+    { e: "The requested URL returned error: 403", a: t("Clone oldu ama push edemiyorsan daveti kabul etmemişsin. Bkz. <a href=\"#2-5\">2.5</a>.", "Cloned but can't push? You haven't accepted the invite. See <a href=\"#2-5\">2.5</a>.") },
+  ],
+  check: [
+    t("Ekipte herkes ortak repoya collaborator olarak eklendi.", "Everyone is a collaborator on the shared repo."),
+    t("Repoyu clone ettim (sahibi değilsem).", "I cloned the repo (if I'm not the owner)."),
+    t("En az bir issue açıp birine atadık.", "We created at least one issue and assigned it."),
+  ],
+},
+{
+  id: "3-2", s: 3,
+  title: t("Branch (dal)", "Branches"),
+  terms: [
+    ["branch", t("Projenin, ana hattı (main) bozmadan üzerinde çalıştığın paralel kopyası.", "A parallel line of work where you can change things without touching main.")],
+    ["switch", t("Dallar arasında geçiş yap.", "Move between branches.")],
+  ],
+  why: t("5 kişi aynı anda <code>main</code> üzerinde çalışırsa birbirinin işini bozar. Çözüm: herkes kendi işi için bir <b>dal</b> açar, orada çalışır, iş bitince Pull Request ile main'e birleştirilir. Laboratuvardaki gibi: yeni protokolü ana stoktan değil, ayrı bir tüpte denersin.",
+         "If 5 people work on <code>main</code> at once, they break each other's work. Solution: everyone opens a <b>branch</b> for their task, works there, and merges into main via a Pull Request. Like the lab: you try a new protocol in a separate tube, not the main stock."),
+  body: [
+    C(t(`# Önce main'e geç ve güncelle
+git switch main
+git pull
+# Yeni dal oluştur ve ona geç
+git switch -c grafik-ekle
+# Hangi daldayım? (* olan)
+git branch
+# ... çalış, add, commit ...
+# Dalı GitHub'a gönder (ilk seferde -u)
+git push -u origin grafik-ekle
+# main'e geri dön
+git switch main`,
+`# First switch to main and update it
+git switch main
+git pull
+# Create a new branch and switch to it
+git switch -c add-plot
+# Which branch am I on? (the one with *)
+git branch
+# ... work, add, commit ...
+# Send the branch to GitHub (-u the first time)
+git push -u origin add-plot
+# Go back to main
+git switch main`)),
+    UL(
+      t("Dal adı: kısa, tireli, işi anlatan. Ör. <code>grafik-ekle</code>, <code>ayse/veri-temizleme</code>, <code>fix-fasta-okuyucu</code>.", "Branch names: short, dashed, descriptive, e.g. <code>add-plot</code>, <code>ayse/data-cleaning</code>, <code>fix-fasta-reader</code>."),
+      t("Arkadaşının GitHub'a gönderdiği bir dala geçmek için: <code>git pull</code> (veya <code>git fetch</code>) sonra <code>git switch onun-dali</code>.", "To switch to a branch a teammate pushed: <code>git pull</code> (or <code>git fetch</code>) then <code>git switch their-branch</code>."),
+      t("Her yeni iş için <b>güncel main'den</b> yeni dal aç.", "Start every new task from an <b>up-to-date main</b>."),
+    ),
+  ],
+  expected: {
+    code: t(`Switched to a new branch 'grafik-ekle'
+
+* grafik-ekle
+  main`, `Switched to a new branch 'add-plot'
+
+* add-plot
+  main`),
+  },
+  errors: [
+    { e: "fatal: a branch named 'grafik-ekle' already exists", a: t("Dal zaten var; oluşturmadan geç: <code>git switch grafik-ekle</code>.", "It exists; just switch: <code>git switch add-plot</code>.") },
+    { e: "error: Your local changes to the following files would be overwritten by checkout:", a: t("Commit edilmemiş değişikliklerin var. Önce <code>add</code> + <code>commit</code>, sonra dal değiştir.", "You have uncommitted changes. <code>add</code> + <code>commit</code> first, then switch.") },
+    { e: "fatal: invalid reference: ...", a: t("Dal adı yanlış ya da arkadaşının dalı henüz bilgisayarında yok. <code>git fetch</code> yap, <code>git branch -a</code> ile tüm dalları gör.", "Wrong name, or the branch isn't on your computer yet. Run <code>git fetch</code> and list all with <code>git branch -a</code>.") },
+  ],
+  check: [
+    t("<code>git switch -c</code> ile yeni bir dal açtım.", "I created a branch with <code>git switch -c</code>."),
+    t("O dalda commit yapıp <code>git push -u origin</code> ile gönderdim.", "I committed on it and pushed with <code>git push -u origin</code>."),
+    t("<code>git switch main</code> ile main'e döndüm.", "I went back with <code>git switch main</code>."),
+  ],
+},
+{
+  id: "3-3", s: 3,
+  title: t("Pull Request (PR) akışı", "The Pull Request (PR) flow"),
+  terms: [
+    ["Pull Request (PR)", t("“Bu daldaki değişikliklerimi main'e almanızı öneriyorum” isteği. Ekip inceler, onaylar, birleştirir.", "A request: “please merge my branch into main”. The team reviews, approves and merges.")],
+    ["review", t("Bir arkadaşının kodunu okuyup yorum yapması.", "A teammate reading your code and commenting.")],
+    ["merge", t("Birleştirme: dalın değişikliklerini main'e katmak.", "Combining a branch's changes into main.")],
+  ],
+  why: t("PR ekip çalışmasının kalbi. Kimse main'e doğrudan dokunmaz; değişiklikler önce bir arkadaşın gözünden geçer. Hata erken yakalanır, herkes neyin değiştiğini bilir. Hocan da kimin ne katkı yaptığını PR'lardan görebilir.",
+         "PRs are the heart of teamwork. Nobody touches main directly; changes get a second pair of eyes first. Bugs are caught early and everyone knows what changed. Your instructor can see contributions in PRs."),
+  body: [
+    OL(
+      t("Dalını push et (3.2).", "Push your branch (3.2)."),
+      t("GitHub'da repo sayfasında sarı bir kutu belirir: “<i>grafik-ekle had recent pushes</i>” → <b>Compare & pull request</b>. Görünmüyorsa: <b>Pull requests</b> sekmesi → <b>New pull request</b> → <b>base: main ← compare: grafik-ekle</b>.", "On the repo page a yellow banner appears: “<i>add-plot had recent pushes</i>” → <b>Compare & pull request</b>. If not: <b>Pull requests</b> tab → <b>New pull request</b> → <b>base: main ← compare: add-plot</b>."),
+      t("<b>Başlık</b> ve <b>açıklama</b> yaz: ne yaptın, nasıl test ettin, hangi issue'yu kapatıyor (<code>Fixes #3</code>).", "Write a <b>title</b> and <b>description</b>: what you did, how you tested it, which issue it closes (<code>Fixes #3</code>)."),
+      t("Sağda <b>Reviewers</b> → bir ekip arkadaşını seç → <b>Create pull request</b>.", "On the right, <b>Reviewers</b> → pick a teammate → <b>Create pull request</b>."),
+      t("<b>İnceleyen kişi:</b> <b>Files changed</b> sekmesi → satırın yanındaki <b>+</b> ile yorum → <b>Review changes</b> → <i>Approve</i> (onayla) veya <i>Request changes</i> (değişiklik iste).", "<b>Reviewer:</b> <b>Files changed</b> tab → click <b>+</b> next to a line to comment → <b>Review changes</b> → <i>Approve</i> or <i>Request changes</i>."),
+      t("Düzeltme istenirse aynı dalda commit + push yap. PR kendiliğinden güncellenir.", "If changes are requested, commit + push on the same branch. The PR updates automatically."),
+      t("Onaylandıktan sonra <b>Merge pull request → Confirm merge</b> → <b>Delete branch</b>.", "Once approved: <b>Merge pull request → Confirm merge</b> → <b>Delete branch</b>."),
+      t("Herkes kendi bilgisayarında main'i günceller:", "Everyone updates main locally:"),
+    ),
+    C(t(`git switch main
+git pull
+# Artık gerekmeyen yerel dalı sil
+git branch -d grafik-ekle`,
+`git switch main
+git pull
+# Delete the local branch you no longer need
+git branch -d add-plot`)),
+    C(t(`## Ne yaptım?
+FASTA dosyasından GC oranı grafiği çizen fonksiyonu ekledim.
+
+## Nasıl test ettim?
+data/ornek.fasta ile çalıştırdım, sonuclar/gc_orani.png oluştu.
+
+Fixes #3`,
+`## What did I do?
+Added a function that plots GC content from a FASTA file.
+
+## How did I test it?
+Ran it with data/sample.fasta; results/gc_content.png was created.
+
+Fixes #3`), { plain: true, label: t("PR açıklama şablonu", "PR description template") }),
+  ],
+  expected: { text: t("PR sayfasında mor <b>Merged</b> etiketi görünür. main'de değişiklikler var ve bağlı issue kapandı.", "The PR shows a purple <b>Merged</b> label. main has the changes and the linked issue is closed.") },
+  errors: [
+    { e: "This branch has conflicts that must be resolved", a: t("main'de aynı satırlar değişmiş. GitHub'daki <b>Resolve conflicts</b> butonunu kullan ya da yerelde çöz (3.4).", "The same lines changed on main. Use GitHub's <b>Resolve conflicts</b> button or resolve locally (3.4).") },
+    { q: t("“Compare & pull request” kutusu çıkmadı", "No “Compare & pull request” banner"), a: t("Pull requests → New pull request yolunu kullan; <b>base</b>'in <code>main</code>, <b>compare</b>'in senin dalın olduğundan emin ol.", "Use Pull requests → New pull request; make sure <b>base</b> is <code>main</code> and <b>compare</b> is your branch.") },
+    { e: "error: The branch 'grafik-ekle' is not fully merged.", a: t("PR henüz birleşmemiş olabilir. GitHub'da “Merged” olduğundan eminsen <code>git branch -D grafik-ekle</code>.", "The PR may not be merged yet. If GitHub says “Merged”, use <code>git branch -D add-plot</code>.") },
+  ],
+  check: [
+    t("Dalımdan bir PR açtım ve bir arkadaşımı reviewer seçtim.", "I opened a PR from my branch and added a reviewer."),
+    t("Bir arkadaşımın PR'ını inceleyip yorum yaptım / onayladım.", "I reviewed a teammate's PR and commented / approved."),
+    t("PR merge edildi ve yerelde <code>git pull</code> ile main'i güncelledim.", "The PR was merged and I updated main with <code>git pull</code>."),
+  ],
+},
+{
+  id: "3-4", s: 3,
+  title: t("Merge conflict (çakışma)", "Merge conflicts"),
+  terms: [
+    ["merge conflict", t("İki kişi aynı dosyanın aynı satırını farklı değiştirince Git'in “hangisini alayım?” diye sorması.", "When two people change the same line differently and Git asks “which one?”.")],
+    [t("çakışma işaretleri", "conflict markers"), t("Git'in dosyaya eklediği <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> satırları.", "The <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> lines Git adds to the file.")],
+  ],
+  why: t("Çakışma bir <b>hata değil</b>; Git sadece kararı sana bırakıyor. Dosyayı açarsın, doğru hali seçersin, işaretleri silersin, commit edersin. Bir kez yapınca korkun geçer, o yüzden aşağıda ikili bir alıştırma var.",
+         "A conflict is <b>not an error</b>; Git just asks you to decide. Open the file, pick the right version, delete the markers, commit. Once you've done it, the fear is gone, so there's a pair exercise below."),
+  body: [
+    H("Çakışma neye benzer?", "What does a conflict look like?"),
+    C(`<<<<<<< HEAD
+alfa = 0.05
+=======
+alfa = 0.01
+>>>>>>> 4e5f6a7b...`, { copy: false, plain: true, label: "analiz.py" }),
+    UL(
+      t("<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> ile <code>=======</code> arası: <b>senin</b> halin.", "Between <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> and <code>=======</code>: <b>your</b> version."),
+      t("<code>=======</code> ile <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> arası: <b>gelen</b> (arkadaşının) hali.", "Between <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>: the <b>incoming</b> (teammate's) version."),
+    ),
+    H("Nasıl çözülür?", "How to resolve"),
+    OL(
+      t("<code>git status</code> → “both modified: analiz.py” olan dosyaları gör.", "<code>git status</code> → see files marked “both modified”."),
+      t("Dosyayı editörde aç. Doğru hali bırak (ya da ikisini birleştir) ve <b>3 işaret satırını sil</b>. VS Code'da üstte çıkan <i>Accept Current / Accept Incoming / Accept Both</i> butonları işini kolaylaştırır.", "Open the file. Keep the right version (or combine them) and <b>delete the 3 marker lines</b>. In VS Code the <i>Accept Current / Accept Incoming / Accept Both</i> buttons help."),
+      t("Kaydet, sonra:", "Save, then:"),
+    ),
+    C(t(`git add analiz.py
+git commit -m "Alfa değeri çakışmasını çöz"
+git push`, `git add analysis.py
+git commit -m "Resolve alpha value conflict"
+git push`)),
+    P("Vazgeçmek, birleştirmeden önceki hale dönmek istersen: <code>git merge --abort</code>", "To give up and go back to before the merge: <code>git merge --abort</code>"),
+    H("🧪 İkili alıştırma (A ve B)", "🧪 Pair exercise (A and B)"),
+    OL(
+      t("A ortak bir repo açar (README'li olabilir), B'yi collaborator ekler. B repoyu clone eder (3.1).", "A creates a shared repo (with a README), adds B as a collaborator. B clones it (3.1)."),
+      t("İkisi de <code>README.md</code> dosyasının <b>ilk satırını</b> farklı değiştirir. Ör. A: <code># Ekip Kırmızı</code>, B: <code># Ekip Mavi</code>.", "Both change the <b>first line</b> of <code>README.md</code> differently, e.g. A: <code># Team Red</code>, B: <code># Team Blue</code>."),
+      t("A: <code>add</code> → <code>commit</code> → <code>push</code>. Başarılı.", "A: <code>add</code> → <code>commit</code> → <code>push</code>. Success."),
+      t("B: <code>add</code> → <code>commit</code> → <code>push</code>. <b>Reddedilir</b> (rejected).", "B: <code>add</code> → <code>commit</code> → <code>push</code>. <b>Rejected</b>."),
+      t("B: <code>git pull</code> → <b>CONFLICT</b>. B dosyayı açıp çözer, <code>add</code> → <code>commit</code> → <code>push</code>.", "B: <code>git pull</code> → <b>CONFLICT</b>. B resolves it, <code>add</code> → <code>commit</code> → <code>push</code>."),
+      t("A: <code>git pull</code> ile son hali alır.", "A: <code>git pull</code> to get the final version."),
+      t("Rolleri değiştirip bir kez daha yapın.", "Swap roles and do it again."),
+    ),
+  ],
+  expected: {
+    code: `Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+Automatic merge failed; fix conflicts and then commit the result.`,
+    text: t("Çözüp commit ve push ettikten sonra <code>git status</code> “working tree clean” der ve GitHub'da birleşmiş hal görünür.", "After resolving, committing and pushing, <code>git status</code> says “working tree clean” and GitHub shows the merged version."),
+  },
+  errors: [
+    { e: "error: You have not concluded your merge (MERGE_HEAD exists).", a: t("Çözümü bitirmedin. Dosyaları düzelt → <code>git add</code> → <code>git commit</code>. Ya da vazgeç: <code>git merge --abort</code>.", "You haven't finished. Fix files → <code>git add</code> → <code>git commit</code>. Or cancel: <code>git merge --abort</code>.") },
+    { q: t("İşaret satırlarını silmeyi unutup push ettim", "I pushed with markers still in the file"), a: t("Dosyayı düzelt, normal bir commit + push yap. Python dosyasıysa işaretler yüzünden kod çalışmaz; dikkat.", "Fix the file, make a normal commit + push. In a Python file the markers break your code.") },
+    { q: t("Commit sırasında Vim açıldı", "Vim opened during commit"), a: t("<kbd>Esc</kbd> → <code>:wq</code> → Enter (hazır mesajla kaydeder). Ya da <kbd>Esc</kbd> → <code>:q!</code> ile çık ve <code>git commit -m \"...\"</code> yaz.", "<kbd>Esc</kbd> → <code>:wq</code> → Enter (saves the default message). Or <kbd>Esc</kbd> → <code>:q!</code> and run <code>git commit -m \"...\"</code>.") },
+  ],
+  check: [
+    t("Çakışma işaretlerinin ne anlama geldiğini biliyorum.", "I know what the conflict markers mean."),
+    t("İkili alıştırmada bir çakışma oluşturup çözdüm.", "I created and resolved a conflict in the pair exercise."),
+    t("<code>git merge --abort</code> ile vazgeçebileceğimi biliyorum.", "I know I can bail out with <code>git merge --abort</code>."),
+  ],
+},
+{
+  id: "3-5", s: 3,
+  title: t("GitHub Pages ile yayınlama", "Publishing with GitHub Pages"),
+  terms: [
+    ["GitHub Pages", t("Repodaki HTML dosyalarını ücretsiz bir web sitesi olarak yayınlayan GitHub özelliği.", "A GitHub feature that publishes HTML files in a repo as a free website.")],
+  ],
+  why: t("GitHub, repodaki bir <code>index.html</code> dosyasını <code>KULLANICI_ADIN.github.io/REPO_ADI</code> adresinde ücretsiz yayınlayabilir. Şu an okuduğun bu rehber de böyle yayınlanıyor. Proje sayfası, poster veya kişisel portfolyo için ideal.",
+         "GitHub can publish an <code>index.html</code> from your repo at <code>YOUR_USERNAME.github.io/REPO_NAME</code> for free. The guide you're reading is published this way. Great for project pages, posters or a portfolio."),
+  body: [
+    N("warn", t("⚠️ Ücretsiz hesapta", "⚠️ On a free account"),
+      "GitHub Pages için repo <b>public</b> olmalı. Ödev reponu açmak yerine Pages için ayrı bir repo kullan.",
+      "The repo must be <b>public</b> for GitHub Pages. Use a separate repo instead of making your assignment public."),
+    H("1) Deneme sayfası hazırla", "1) Make a test page"),
+    P("Yeni bir <b>public</b> repo aç (ör. <code>merhaba-sayfa</code>), clone et ve kök klasöre <code>index.html</code> oluştur:", "Create a new <b>public</b> repo (e.g. <code>hello-page</code>), clone it and create <code>index.html</code> in the root:"),
+    C(t(`<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Merhaba</title>
+</head>
+<body>
+  <h1>Merhaba, ben Ayşe!</h1>
+  <p>Biyomühendislik öğrencisiyim. Projelerim yakında burada.</p>
+</body>
+</html>`,
+`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hello</title>
+</head>
+<body>
+  <h1>Hi, I'm Ayse!</h1>
+  <p>Bioengineering student. My projects are coming soon.</p>
+</body>
+</html>`), { plain: true, label: "index.html" }),
+    C(t(`git add index.html
+git commit -m "İlk sayfa"
+git push`, `git add index.html
+git commit -m "First page"
+git push`)),
+    H("2) Pages'i aç", "2) Turn on Pages"),
+    OL(
+      t("Repo → <b>Settings</b> → sol menüde <b>Pages</b> (Code and automation altında).", "Repo → <b>Settings</b> → left menu <b>Pages</b> (under Code and automation)."),
+      t("<b>Build and deployment → Source: Deploy from a branch</b>.", "<b>Build and deployment → Source: Deploy from a branch</b>."),
+      t("<b>Branch: main</b>, klasör: <b>/ (root)</b> → <b>Save</b>.", "<b>Branch: main</b>, folder: <b>/ (root)</b> → <b>Save</b>."),
+      t("1-2 dakika bekle, sayfayı yenile. Üstte “<i>Your site is live at https://KULLANICI_ADIN.github.io/REPO_ADI/</i>” yazar. (İlerlemeyi <b>Actions</b> sekmesinden de izleyebilirsin.)", "Wait 1–2 minutes and refresh. You'll see “<i>Your site is live at https://YOUR_USERNAME.github.io/REPO_NAME/</i>”. (You can also watch progress in the <b>Actions</b> tab.)"),
+      t("Sonraki güncellemeler için sadece <code>git push</code> yeter; site 1-2 dakikada kendini yeniler.", "For future updates just <code>git push</code>; the site refreshes within 1–2 minutes."),
+    ),
+  ],
+  expected: { text: t("<code>https://KULLANICI_ADIN.github.io/REPO_ADI/</code> adresi tarayıcıda sayfanı açıyor. 🎉", "<code>https://YOUR_USERNAME.github.io/REPO_NAME/</code> opens your page in the browser. 🎉") },
+  errors: [
+    { q: t("404 – There isn't a GitHub Pages site here", "404 – There isn't a GitHub Pages site here"), a: t("Birkaç dakika bekle. Dosya adı tam <code>index.html</code> mi (küçük harf)? Kök klasörde mi? Pages ayarında doğru dal seçili mi?", "Wait a few minutes. Is it exactly <code>index.html</code> (lowercase)? In the root? Is the right branch selected?") },
+    { q: t("Pages ayarında “Upgrade” yazıyor", "Pages settings say “Upgrade”"), a: t("Repo private. Public yap ya da public bir repo kullan.", "The repo is private. Make it public or use a public repo.") },
+    { q: t("Değişiklik sitede görünmüyor", "Changes don't show on the site"), a: t("1-2 dakika bekle, sonra önbelleği atlayarak yenile: <kbd>Ctrl</kbd>+<kbd>F5</kbd> (Windows) / <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>R</kbd> (Mac).", "Wait 1–2 minutes, then hard-refresh: <kbd>Ctrl</kbd>+<kbd>F5</kbd> (Windows) / <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>R</kbd> (Mac).") },
+  ],
+  check: [
+    t("Public bir repoya <code>index.html</code> koydum.", "I put an <code>index.html</code> in a public repo."),
+    t("Settings → Pages'ten yayını açtım.", "I enabled publishing in Settings → Pages."),
+    t("Sitemi <code>github.io</code> adresinde gördüm.", "I saw my site at its <code>github.io</code> address."),
+  ],
+},
+];
+
+/* ---------- Komut özeti / cheat sheet ---------- */
+const CHEAT = [
+  { title: t("Kurulum & ayar (bir kez)", "Setup (once)"), rows: [
+    ["git --version", t("Git kurulu mu, sürümü ne?", "Is Git installed? Which version?")],
+    ['git config --global user.name "Ad"', t("Adını ayarla", "Set your name")],
+    ['git config --global user.email "e-posta"', t("E-postanı ayarla", "Set your email")],
+    ["gh auth login", t("GitHub'a giriş yap", "Log in to GitHub")],
+    ["gh auth status", t("Hangi hesapla girişliyim?", "Which account am I using?")],
+  ]},
+  { title: t("Terminal", "Terminal"), rows: [
+    ["pwd", t("Neredeyim?", "Where am I?")],
+    ["ls  /  dir", t("Klasörde ne var? (Mac / Windows)", "What's here? (Mac / Windows)")],
+    ["cd klasor", t("Klasöre gir", "Enter a folder")],
+    ["cd ..", t("Bir üst klasöre çık", "Go up one level")],
+  ]},
+  { title: t("Yeni proje", "New project"), rows: [
+    ["git init", t("Klasörü repoya çevir (1 kez)", "Turn a folder into a repo (once)")],
+    ["git remote add origin URL", t("GitHub reposunu bağla", "Connect the GitHub repo")],
+    ["git branch -M main", t("Ana dalın adını main yap", "Name the main branch main")],
+    ["git push -u origin main", t("İlk gönderim", "First push")],
+    ["git clone URL", t("Var olan repoyu bilgisayarına kopyala", "Copy an existing repo to your computer")],
+  ]},
+  { title: t("Günlük döngü", "Daily loop"), rows: [
+    ["git status", t("Durum ne? (en sık kullanılan)", "What's the status? (most used)")],
+    ["git add .", t("Tüm değişiklikleri hazırla", "Stage all changes")],
+    ["git add dosya", t("Tek dosyayı hazırla", "Stage one file")],
+    ['git commit -m "mesaj"', t("Kaydet", "Save a snapshot")],
+    ["git push", t("GitHub'a gönder", "Send to GitHub")],
+    ["git pull", t("GitHub'dan al", "Get from GitHub")],
+  ]},
+  { title: t("Geçmiş & fark", "History & diff"), rows: [
+    ["git log --oneline", t("Kısa geçmiş (çıkmak için q)", "Short history (q to quit)")],
+    ["git diff", t("Henüz add edilmemiş değişiklikler", "Unstaged changes")],
+    ["git diff --staged", t("Add edilmiş değişiklikler", "Staged changes")],
+  ]},
+  { title: t("Geri alma", "Undo"), rows: [
+    ["git restore dosya", t("Dosyayı son commit haline döndür (⚠️ değişiklik gider)", "Restore file to last commit (⚠️ changes lost)")],
+    ["git restore --staged dosya", t("Dosyayı hazırlık listesinden çıkar", "Unstage a file")],
+    ['git commit --amend -m "yeni"', t("Son commit mesajını düzelt (push öncesi)", "Fix last commit message (before push)")],
+    ["git revert --no-edit HASH", t("Push edilmiş commit'i güvenle geri al", "Safely undo a pushed commit")],
+    ["git rm --cached dosya", t("Dosyayı takipten çıkar (silmeden)", "Stop tracking a file (keep it)")],
+  ]},
+  { title: t("Dallar & ekip", "Branches & team"), rows: [
+    ["git switch -c dal", t("Yeni dal aç ve geç", "Create & switch to a branch")],
+    ["git switch dal", t("Dala geç", "Switch to a branch")],
+    ["git branch", t("Dalları listele", "List branches")],
+    ["git push -u origin dal", t("Dalı GitHub'a gönder", "Push a branch")],
+    ["git branch -d dal", t("Birleşmiş dalı sil", "Delete a merged branch")],
+    ["git merge --abort", t("Çakışmalı birleştirmeden vazgeç", "Abort a conflicted merge")],
+    ["git tag teslim-1", t("Teslim anına etiket koy", "Tag the submitted version")],
+  ]},
+];
+
+/* ---------- SSS & hata sözlüğü ---------- */
+const FAQ = [
+  { q: t("Git mesajları bende Türkçe çıkıyor, rehberde İngilizce", "My Git messages are in another language"), a: t("Normal; Git sistem dilini kullanır. Hata sözlüğünde aramak için İngilizce mesaj işine yararsa Mac'te o komut için <code>LANG=C git status</code> yazabilirsin. Windows'ta Git genelde zaten İngilizce çalışır.", "Normal; Git follows the system language. On Mac you can get English for one command with <code>LANG=C git status</code>. On Windows, Git is usually in English already.") },
+  { q: t("Komutu yazdım, hiçbir şey olmadı. Çalıştı mı?", "I ran a command and nothing happened. Did it work?"), a: t("Git'te sessizlik genelde başarı demektir. Emin olmak için <code>git status</code>.", "In Git, silence usually means success. Check with <code>git status</code>.") },
+  { q: t("Garip bir ekrana düştüm, yazamıyorum, çıkamıyorum!", "I'm stuck in a weird screen and can't exit!"), a: t("Bu <b>Vim</b> editörü. <kbd>Esc</kbd> bas, sonra <code>:q!</code> + Enter (kaydetmeden çık) veya <code>:wq</code> + Enter (kaydet ve çık).", "That's the <b>Vim</b> editor. Press <kbd>Esc</kbd>, then <code>:q!</code> + Enter (quit without saving) or <code>:wq</code> + Enter (save and quit).") },
+  { q: t("Ekranın altında <code>:</code> veya <code>(END)</code> var", "There's a <code>:</code> or <code>(END)</code> at the bottom"), a: t("Sayfalayıcıdasın. <kbd>q</kbd> ile çık.", "You're in a pager. Press <kbd>q</kbd>.") },
+  { q: t("Boş klasörüm GitHub'da görünmüyor", "My empty folder doesn't show on GitHub"), a: t("Git boş klasörleri takip etmez. İçine bir dosya koy (ör. boş <code>.gitkeep</code>).", "Git doesn't track empty folders. Put a file inside (e.g. an empty <code>.gitkeep</code>).") },
+  { q: t("Proje klasörümü başka yere taşıyabilir miyim?", "Can I move my project folder?"), a: t("Evet. <code>.git</code> klasörü içinde olduğu için geçmiş de onunla taşınır.", "Yes. The <code>.git</code> folder is inside, so the history moves with it.") },
+  { q: t("Jupyter notebook (.ipynb) yükleyebilir miyim?", "Can I upload Jupyter notebooks?"), a: t("Evet. Çıktılar (grafikler) dosyayı çok büyütüyorsa commit'ten önce <i>Kernel → Restart & Clear Output</i> yap. <code>.ipynb_checkpoints/</code> ise .gitignore'da olmalı.", "Yes. If outputs make the file huge, use <i>Kernel → Restart & Clear Output</i> before committing. <code>.ipynb_checkpoints/</code> belongs in .gitignore.") },
+  { q: t("GitHub'daki bir dosyayı nasıl silerim?", "How do I delete a file from GitHub?"), a: t("<code>git rm dosya</code> → commit → push. Bilgisayarında kalsın istiyorsan <code>git rm --cached dosya</code>.", "<code>git rm file</code> → commit → push. To keep it locally: <code>git rm --cached file</code>.") },
+  { q: t("Klasör adında Türkçe karakter/boşluk olabilir mi?", "Can folder names have spaces/special characters?"), a: t("Çalışır ama tırnak gerekir ve hata riskini artırır. <code>dna-analiz</code> gibi sade adlar kullan.", "It works but needs quotes and invites errors. Prefer simple names like <code>dna-analysis</code>.") },
+];
+const ERRDICT = [
+  ["fatal: not a git repository", t("Proje klasöründe değilsin → <code>pwd</code>, <code>cd</code>.", "Not in the project folder → <code>pwd</code>, <code>cd</code>."), "2-5"],
+  ["Author identity unknown / Please tell me who you are", t("Kimlik ayarı yok → 1.5.", "Identity not set → 1.5."), "1-5"],
+  ["Support for password authentication was removed", t("Şifre yerine gh veya token → 1.6.", "Use gh or a token instead of a password → 1.6."), "1-6"],
+  ["error: remote origin already exists", t("<code>git remote set-url origin URL</code>", "<code>git remote set-url origin URL</code>"), "1-10"],
+  ["error: src refspec main does not match any", t("Henüz commit yok ya da dal adı farklı → 1.9, <code>git branch -M main</code>.", "No commit yet or different branch name → 1.9, <code>git branch -M main</code>."), "1-10"],
+  ["remote: Repository not found", t("Adres yanlış, yanlış hesap ya da davet kabul edilmemiş.", "Wrong URL, wrong account, or invite not accepted."), "1-10"],
+  ["! [rejected] ... (fetch first) / (non-fast-forward)", t("Önce <code>git pull</code>, sonra <code>git push</code>.", "<code>git pull</code> first, then <code>git push</code>."), "2-5"],
+  ["The requested URL returned error: 403", t("Yanlış hesap ya da yetki yok → 2.5.", "Wrong account or no permission → 2.5."), "2-5"],
+  ["Permission denied (publickey)", t("SSH adresi → HTTPS'e çevir: <code>git remote set-url origin https://…</code>", "SSH URL → switch to HTTPS: <code>git remote set-url origin https://…</code>"), "2-5"],
+  ["GH001: Large files detected", t("100 MB üstü dosya → 2.5.", "File over 100 MB → 2.5."), "2-5"],
+  ["GH013: Push cannot contain secrets", t("Anahtar yakalandı → 1.13 Durum 1.", "A secret was caught → 1.13 Case 1."), "1-13"],
+  ["GH007: Your push would publish a private email address", t("E-posta gizliliği açık. 1.5'teki noreply adresini <code>user.email</code> yap, sonra <code>git commit --amend --reset-author --no-edit</code> ve tekrar push.", "Email privacy is on. Set the noreply address from 1.5 as <code>user.email</code>, then <code>git commit --amend --reset-author --no-edit</code> and push again."), "1-5"],
+  ["nothing to commit, working tree clean", t("Her şey kayıtlı. Değişiklik yaptıysan dosyayı kaydettin mi?", "Everything is saved. If you changed something, did you save the file?"), "2-1"],
+  ["Your branch is ahead of 'origin/main' by N commits", t("<code>git push</code>.", "<code>git push</code>."), "2-1"],
+  ["Your branch is behind 'origin/main'", t("<code>git pull</code>.", "<code>git pull</code>."), "2-3"],
+  ["Your local changes ... would be overwritten", t("Önce commit et, sonra pull/switch.", "Commit first, then pull/switch."), "2-3"],
+  ["fatal: Need to specify how to reconcile divergent branches", t("<code>git config --global pull.rebase false</code>, sonra tekrar pull.", "<code>git config --global pull.rebase false</code>, then pull again."), "2-3"],
+  ["CONFLICT (content): Merge conflict in …", t("Çakışma → 3.4.", "Conflict → 3.4."), "3-4"],
+  ["You have not concluded your merge (MERGE_HEAD exists)", t("Çözümü bitir (add + commit) ya da <code>git merge --abort</code>.", "Finish (add + commit) or <code>git merge --abort</code>."), "3-4"],
+  ["warning: LF will be replaced by CRLF", t("Windows satır sonu uyarısı; zararsız.", "Windows line-ending warning; harmless."), "1-9"],
+];
+
+/* =========================================================
+   Durum / state (localStorage, hepsi try/catch içinde)
+   ========================================================= */
+const LS_KEY = "git-started:v1";
+let storageOK = true;
+function loadState() {
+  try {
+    const raw = window.localStorage.getItem(LS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { storageOK = false; return {}; }
+}
+function saveState() {
+  try { window.localStorage.setItem(LS_KEY, JSON.stringify(state)); storageOK = true; }
+  catch (e) { storageOK = false; }
+  const w = document.getElementById("storageWarn");
+  if (w) w.hidden = storageOK;
+}
+function detectOS() {
+  const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "";
+  return /mac|iphone|ipad/i.test(p) ? "mac" : "win";
+}
+const saved = loadState();
+const state = {
+  checks: (saved.checks && typeof saved.checks === "object") ? saved.checks : {},
+  os: saved.os === "mac" || saved.os === "win" ? saved.os : detectOS(),
+  lang: saved.lang === "en" ? "en" : "tr",
+  theme: ["auto", "light", "dark"].includes(saved.theme) ? saved.theme : "auto",
+  last: typeof saved.last === "string" ? saved.last : "start",
+};
+try { window.localStorage.setItem(LS_KEY + ":test", "1"); window.localStorage.removeItem(LS_KEY + ":test"); }
+catch (e) { storageOK = false; }
+
+/* =========================================================
+   Render yardımcıları
+   ========================================================= */
+const L = (x) => (x == null ? "" : typeof x === "string" ? x : (x[state.lang] ?? x.tr));
+const ui = (k) => L(UI[k]);
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const PH_RE = /(?<![A-Za-z0-9_])([A-ZÇĞİÖŞÜ]+(?:_[A-ZÇĞİÖŞÜ]+)+)(?![A-Za-z0-9_])/g;
+const ORDER = ["start", ...STEPS.map((s) => s.id), "cheatsheet", "faq"];
+const STEP_BY_ID = Object.fromEntries(STEPS.map((s) => [s.id, s]));
+let copyBuf = [];
+
+function highlight(raw, plain, noph) {
+  return String(raw).split("\n").map((line) => {
+    let h = esc(line);
+    if (!noph) h = h.replace(PH_RE, '<span class="ph">$1</span>');
+    if (!plain && /^\s*#/.test(line)) h = `<span class="cm">${h}</span>`;
+    return h;
+  }).join("\n");
+}
+function osTabs() {
+  return `<div class="os-tabs" role="tablist" aria-label="OS">
+    <button role="tab" data-os="win" aria-selected="${state.os === "win"}">Windows</button>
+    <button role="tab" data-os="mac" aria-selected="${state.os === "mac"}">Mac</button></div>`;
+}
+function codeBlock(b) {
+  const isOS = b.win !== undefined;
+  const raw = L(isOS ? (state.os === "win" ? b.win : b.mac) : b.code);
+  const copy = b.copy !== false;
+  let idx = -1;
+  if (copy) { idx = copyBuf.length; copyBuf.push(raw); }
+  const label = b.label ? `<span class="lbl">${L(b.label)}</span>` : "";
+  return `<div class="code-wrap"><div class="code-head">${isOS ? osTabs() : ""}${label}${copy ? `<button class="copy-btn" data-copy="${idx}">${ui("copy")}</button>` : ""}</div><pre><code>${highlight(raw, b.plain, b.noph)}</code></pre></div>`;
+}
+function outBlock(code) { return `<pre><code>${highlight(L(code), true)}</code></pre>`; }
+function diffBlock(code) {
+  const html = String(code).split("\n").map((l) => {
+    const e = esc(l);
+    if (/^\+(?!\+\+)/.test(l)) return `<span class="add">${e}</span>`;
+    if (/^-(?!--)/.test(l)) return `<span class="del">${e}</span>`;
+    return e;
+  }).join("\n");
+  return `<div class="code-wrap"><pre><code>${html}</code></pre></div>`;
+}
+function renderBlocks(blocks) {
+  return (blocks || []).map((b) => {
+    switch (b.type) {
+      case "p": return `<p>${L(b.text)}</p>`;
+      case "h3": return `<h3>${L(b.text)}</h3>`;
+      case "html": return L(b.html);
+      case "ul": return `<ul>${b.items.map((i) => `<li>${L(i)}</li>`).join("")}</ul>`;
+      case "ol": return `<ol>${b.items.map((i) => `<li>${L(i)}</li>`).join("")}</ol>`;
+      case "code": return codeBlock(b);
+      case "out": return `<div class="code-wrap">${outBlock(b.code)}</div>`;
+      case "diff": return diffBlock(b.code);
+      case "note": return `<div class="box ${b.kind}"><div class="box-title">${L(b.title)}</div>${L(b.text)}</div>`;
+      case "osp": return `<div class="card"><div style="margin-bottom:8px">${osTabs()}</div>${L(state.os === "win" ? b.win : b.mac)}</div>`;
+      case "details": return `<details class="alt"><summary>${L(b.title)}</summary><div>${renderBlocks(b.blocks)}</div></details>`;
+      case "table": return `<div class="table-wrap"><table><thead><tr>${b.head.map((h) => `<th>${L(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${L(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      default: return "";
+    }
+  }).join("");
+}
+function stepChecks(step) { return step.check.map((_, i) => `${step.id}:${i}`); }
+function isDone(step) { return step.check.length > 0 && stepChecks(step).every((k) => state.checks[k]); }
+function stepNum(id) { return id.replace("-", "."); }
+function pageTitle(id) {
+  if (id === "start") return ui("start");
+  if (id === "cheatsheet") return ui("cheatsheet");
+  if (id === "faq") return ui("faq");
+  return L(STEP_BY_ID[id].title);
+}
+function pageLabel(id) { return STEP_BY_ID[id] ? `${stepNum(id)} · ${pageTitle(id)}` : pageTitle(id); }
+
+/* ---------- sayfalar ---------- */
+function renderStep(step) {
+  const sess = SESSIONS.find((s) => s.n === step.s);
+  const inSess = STEPS.filter((s) => s.s === step.s);
+  const pos = inSess.indexOf(step) + 1;
+  let h = `<div class="eyebrow">${ui("session")} ${step.s} · ${L(sess.title)} · ${ui("step")} ${pos} / ${inSess.length}</div>`;
+  h += `<h1>${stepNum(step.id)} ${L(step.title)}</h1>`;
+  if (step.terms && step.terms.length) {
+    h += `<div class="terms"><div class="t-title">📖 ${ui("terms")}</div><dl>${step.terms.map(([term, def]) => `<dt>${L(term)}</dt><dd>${L(def)}</dd>`).join("")}</dl></div>`;
+  }
+  h += `<h2>${ui("why")}</h2><p class="why">${L(step.why)}</p>`;
+  h += renderBlocks(step.body);
+  if (step.expected) {
+    const ex = step.expected;
+    let inner = "";
+    if (ex.win !== undefined) inner += `<div style="margin:6px 0">${osTabs()}</div>` + outBlock(state.os === "win" ? ex.win : ex.mac);
+    else if (ex.code) inner += outBlock(ex.code);
+    if (ex.text) inner += `<p>${L(ex.text)}</p>`;
+    h += `<div class="box expected"><div class="box-title">✅ ${ui("expected")}</div>${inner}</div>`;
+  }
+  if (step.errors && step.errors.length) {
+    h += `<div class="box errors"><div class="box-title">🛠️ ${ui("errors")}</div>${step.errors.map((e) => {
+      const head = e.e ? `<div class="e-msg">${esc(L(e.e))}</div>` : `<div class="e-q">${L(e.q)}</div>`;
+      const fix = e.fix ? codeBlock({ code: e.fix }) : "";
+      return `<div class="err">${head}<p>${L(e.a)}</p>${fix}</div>`;
+    }).join("")}</div>`;
+  }
+  h += `<section class="checklist"><h2>☑️ ${ui("checklist")}</h2>${step.check.map((c, i) => {
+    const k = `${step.id}:${i}`;
+    return `<label><input type="checkbox" data-check="${k}" ${state.checks[k] ? "checked" : ""}><span>${L(c)}</span></label>`;
+  }).join("")}</section>`;
+  h += `<div class="done-banner ${isDone(step) ? "show" : ""}" id="doneBanner" role="status">${ui("done")}</div>`;
+  return h;
+}
+function renderStart() {
+  const tr = state.lang === "tr";
+  let h = `<div class="eyebrow">git-started</div><h1>${ui("start")}</h1>`;
+  h += tr
+    ? `<p class="why">Bu rehber, projeni <b>GitHub'a yükleyip hocana teslim etmen</b> için hazırlandı. Derste birlikte, adım adım ilerleyeceğiz. Takılırsan bu sayfaya dön; her adımda komutlar, beklenen çıktı ve sık hataların çözümü var.</p>`
+    : `<p class="why">This guide helps you <b>upload your project to GitHub and submit it to your instructor</b>. We'll go step by step together in class. If you get stuck, come back here: every step has commands, expected output and fixes for common errors.</p>`;
+  h += `<div class="box tip"><div class="box-title">🎒 ${tr ? "Gerekenler" : "What you need"}</div><ul>${(tr ? [
+    "Bir <b>GitHub hesabı</b> (yoksa 1.2'de açacağız)",
+    "<b>Git</b> kurulu bir bilgisayar (1.3'te kuracağız). Kurulum için yönetici izni gerekebilir.",
+    "Bir <b>proje klasörü</b> (Python dosyaların). Yoksa 1.7'de deneme klasörü açacağız.",
+    "Bir kod editörü (öneri: <a href=\"https://code.visualstudio.com\" target=\"_blank\" rel=\"noopener\">VS Code</a>) ve internet",
+  ] : [
+    "A <b>GitHub account</b> (we'll create one in 1.2 if needed)",
+    "A computer with <b>Git</b> (we'll install it in 1.3). Installing may need admin rights.",
+    "A <b>project folder</b> (your Python files). If you don't have one, we'll make a practice folder in 1.7.",
+    "A code editor (suggestion: <a href=\"https://code.visualstudio.com\" target=\"_blank\" rel=\"noopener\">VS Code</a>) and internet",
+  ]).map((x) => `<li>${x}</li>`).join("")}</ul></div>`;
+  h += `<h2>${tr ? "Rehber nasıl kullanılır?" : "How to use this guide"}</h2><ul>${(tr ? [
+    "Sağ üstten <b>Windows</b> veya <b>Mac</b>'i seç. Komutlar ona göre değişir ve seçimin hatırlanır.",
+    "Komutları <b>Kopyala</b> butonuyla al, terminale yapıştır (<kbd>Ctrl</kbd>+<kbd>V</kbd> / <kbd>⌘</kbd>+<kbd>V</kbd>), Enter.",
+    `Kodda <span class="ph-inline">SARI_VURGULU</span> yerleri kendi bilgilerinle değiştir (kullanıcı adın, repo adın…).`,
+    "<code>#</code> ile başlayan satırlar açıklamadır, çalıştırılmaz.",
+    "Bilgisayarın Türkçeyse Git bazı mesajları <b>Türkçe</b> gösterebilir (ör. <i>“ÇAKIŞMA”</i>, <i>“Değişiklik yok”</i>). Rehberdeki beklenen çıktılar İngilizce; anlamı aynı.",
+    "Her adımın sonundaki listeyi tikle. Tamamlanan adımlar menüde ✓ alır. İlerlemen bu tarayıcıda saklanır.",
+    "Bir adımın linkini paylaşabilirsin: adres çubuğundaki <code>#1-7</code> gibi kısım doğrudan o adımı açar.",
+  ] : [
+    "Pick <b>Windows</b> or <b>Mac</b> at the top right. Commands change accordingly and your choice is remembered.",
+    "Use the <b>Copy</b> button, paste into the terminal (<kbd>Ctrl</kbd>+<kbd>V</kbd> / <kbd>⌘</kbd>+<kbd>V</kbd>), press Enter.",
+    `Replace <span class="ph-inline">YELLOW_HIGHLIGHTED</span> parts of code with your own info (username, repo name…).`,
+    "Lines starting with <code>#</code> are comments and aren't run.",
+    "If your computer's language isn't English, Git may show some messages in that language. Expected outputs here are in English; the meaning is the same.",
+    "Tick the checklist at the end of each step. Finished steps get a ✓ in the menu. Progress is saved in this browser.",
+    "You can share a step's link: the <code>#1-7</code> part of the address opens that step directly.",
+  ]).map((x) => `<li>${x}</li>`).join("")}</ul>`;
+  h += `<h2>${tr ? "Oturumlar" : "Sessions"}</h2><div class="session-cards">${SESSIONS.map((s) => {
+    const first = STEPS.find((x) => x.s === s.n);
+    const count = STEPS.filter((x) => x.s === s.n).length;
+    return `<a href="#${first.id}"><b>${ui("session")} ${s.n}: ${L(s.title)}</b><small>${count} ${ui("stepsDone")} · ${L(s.dur)}</small></a>`;
+  }).join("")}</div>`;
+  h += `<p><a class="btn" href="#1-1">${ui("begin")}</a></p>`;
+  return h;
+}
+function renderCheat() {
+  let h = `<div class="eyebrow">${ui("extrasEyebrow")}</div><h1>${ui("cheatsheet")}</h1>`;
+  h += `<p class="no-print"><button class="btn" id="printBtn">${ui("print")}</button></p>`;
+  h += CHEAT.map((g) => `<h2>${L(g.title)}</h2><div class="table-wrap"><table><tbody>${g.rows.map(([c, d]) => `<tr><td style="width:46%"><code>${esc(c)}</code></td><td>${L(d)}</td></tr>`).join("")}</tbody></table></div>`).join("");
+  return h;
+}
+function renderFaq() {
+  let h = `<div class="eyebrow">${ui("extrasEyebrow")}</div><h1>${ui("faq")}</h1>`;
+  h += `<h2>${state.lang === "tr" ? "Sık sorulan sorular" : "Frequently asked questions"}</h2>`;
+  h += FAQ.map((f) => `<details class="alt"><summary>${L(f.q)}</summary><div><p>${L(f.a)}</p></div></details>`).join("");
+  h += `<h2>${state.lang === "tr" ? "Hata sözlüğü" : "Error dictionary"}</h2>`;
+  h += `<div class="table-wrap"><table><thead><tr><th>${state.lang === "tr" ? "Mesaj" : "Message"}</th><th>${state.lang === "tr" ? "Çözüm" : "Fix"}</th></tr></thead><tbody>${ERRDICT.map(([m, fix, ref]) => `<tr><td><code style="white-space:normal">${esc(m)}</code></td><td>${L(fix)} <a href="#${ref}">→ ${stepNum(ref)}</a></td></tr>`).join("")}</tbody></table></div>`;
+  const terms = [];
+  STEPS.forEach((s) => (s.terms || []).forEach(([term, def]) => terms.push({ term: L(term), def: L(def), id: s.id })));
+  terms.sort((a, b) => a.term.localeCompare(b.term, state.lang, { sensitivity: "base" }));
+  h += `<h2>📖 ${ui("glossary")}</h2><div class="table-wrap"><table><tbody>${terms.map((x) => `<tr><td style="width:30%"><b>${x.term}</b></td><td>${x.def} <a href="#${x.id}">→ ${stepNum(x.id)}</a></td></tr>`).join("")}</tbody></table></div>`;
+  return h;
+}
+function renderPager(id) {
+  const i = ORDER.indexOf(id);
+  const prev = ORDER[i - 1], next = ORDER[i + 1];
+  return `<nav class="pager" aria-label="pager">${prev ? `<a class="prev" href="#${prev}"><small>← ${ui("prev")}</small>${pageLabel(prev)}</a>` : ""}${next ? `<a class="next" href="#${next}"><small>${ui("next")} →</small>${pageLabel(next)}</a>` : ""}</nav>`;
+}
+
+/* ---------- ana render ---------- */
+function currentId() {
+  const h = decodeURIComponent(location.hash.replace(/^#/, ""));
+  return ORDER.includes(h) ? h : null;
+}
+function renderPage() {
+  const id = currentId() || state.last || "start";
+  const valid = ORDER.includes(id) ? id : "start";
+  copyBuf = [];
+  let html;
+  if (valid === "start") html = renderStart();
+  else if (valid === "cheatsheet") html = renderCheat();
+  else if (valid === "faq") html = renderFaq();
+  else html = renderStep(STEP_BY_ID[valid]);
+  document.getElementById("content").innerHTML = html + renderPager(valid);
+  document.title = `${pageTitle(valid)} · git-started`;
+  if (state.last !== valid) { state.last = valid; saveState(); }
+  return valid;
+}
+function renderSidebar() {
+  const id = currentId() || state.last;
+  const item = (pid, num, label, done) =>
+    `<a href="#${pid}" class="nav-item${pid === id ? " active" : ""}${done ? " done" : ""}"${pid === id ? ' aria-current="page"' : ""}><span class="num">${num}</span><span>${label}</span><span class="tick" aria-hidden="true">✓</span></a>`;
+  let h = `<div class="progress-box"><div class="label"><span>${ui("progress")}</span><span id="progText"></span></div><div class="progress-track"><i id="progBar"></i></div></div>`;
+  h += item("start", "🚀", ui("start"), false);
+  SESSIONS.forEach((s) => {
+    const steps = STEPS.filter((x) => x.s === s.n);
+    const d = steps.filter(isDone).length;
+    h += `<div class="nav-group"><div class="nav-group-title"><span>${ui("session")} ${s.n} · ${L(s.title)}</span><span>${d}/${steps.length}</span></div>`;
+    h += steps.map((st) => item(st.id, stepNum(st.id), L(st.title), isDone(st))).join("");
+    h += `</div>`;
+  });
+  h += `<div class="nav-group"><div class="nav-group-title"><span>${ui("extras")}</span></div>${item("cheatsheet", "📋", ui("cheatsheet"), false)}${item("faq", "❓", ui("faq"), false)}</div>`;
+  h += `<button class="reset-btn" id="resetBtn">↺ ${ui("reset")}</button>`;
+  h += `<p class="storage-warn" id="storageWarn" ${storageOK ? "hidden" : ""}>⚠️ ${ui("storageWarn")}</p>`;
+  document.getElementById("sidebar").innerHTML = h;
+  updateProgress();
+}
+function updateProgress() {
+  const done = STEPS.filter(isDone).length;
+  const pct = Math.round((done / STEPS.length) * 100);
+  const pt = document.getElementById("progText");
+  if (pt) pt.textContent = `${done} / ${STEPS.length} ${ui("stepsDone")}`;
+  const pb = document.getElementById("progBar");
+  if (pb) pb.style.width = pct + "%";
+  document.getElementById("topBar").style.width = pct + "%";
+}
+function applyChrome() {
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = ui(el.dataset.i18n); });
+  document.querySelectorAll("[data-set-os]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setOs === state.os)));
+  document.querySelectorAll("[data-set-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setLang === state.lang)));
+  if (state.theme === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", state.theme);
+  const tb = document.getElementById("themeBtn");
+  tb.textContent = state.theme === "auto" ? "◐" : state.theme === "light" ? "☀︎" : "☾";
+  tb.title = ui(state.theme === "auto" ? "themeAuto" : state.theme === "light" ? "themeLight" : "themeDark");
+  tb.setAttribute("aria-label", tb.title);
+  document.getElementById("menuBtn").setAttribute("aria-label", ui("menu"));
+}
+function renderAll(keepScroll) {
+  const y = window.scrollY;
+  applyChrome();
+  renderPage();
+  renderSidebar();
+  if (keepScroll) window.scrollTo(0, y);
+}
+
+/* =========================================================
+   Olaylar / events
+   ========================================================= */
+function setNav(open) {
+  document.body.classList.toggle("nav-open", open);
+  document.getElementById("menuBtn").setAttribute("aria-expanded", String(open));
+}
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+  } catch (e) { /* fallback */ }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+document.addEventListener("click", async (ev) => {
+  const t0 = ev.target;
+  const copyBtn = t0.closest("[data-copy]");
+  if (copyBtn) {
+    const ok = await copyText(copyBuf[+copyBtn.dataset.copy] || "");
+    copyBtn.textContent = ok ? ui("copied") : ui("copyFail");
+    copyBtn.classList.toggle("ok", ok);
+    if (!ok) {
+      const pre = copyBtn.closest(".code-wrap").querySelector("pre");
+      const r = document.createRange(); r.selectNodeContents(pre);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }
+    setTimeout(() => { copyBtn.textContent = ui("copy"); copyBtn.classList.remove("ok"); }, 1600);
+    return;
+  }
+  const osBtn = t0.closest("[data-os],[data-set-os]");
+  if (osBtn) {
+    const os = osBtn.dataset.os || osBtn.dataset.setOs;
+    if (os !== state.os) { state.os = os; saveState(); renderAll(true); }
+    return;
+  }
+  const langBtn = t0.closest("[data-set-lang]");
+  if (langBtn) {
+    if (langBtn.dataset.setLang !== state.lang) { state.lang = langBtn.dataset.setLang; saveState(); renderAll(true); }
+    return;
+  }
+  if (t0.closest("#themeBtn")) {
+    state.theme = state.theme === "auto" ? "light" : state.theme === "light" ? "dark" : "auto";
+    saveState(); applyChrome(); return;
+  }
+  if (t0.closest("#menuBtn")) { setNav(!document.body.classList.contains("nav-open")); return; }
+  if (t0.closest("#overlay")) { setNav(false); return; }
+  if (t0.closest("#resetBtn")) {
+    if (window.confirm(ui("resetConfirm"))) { state.checks = {}; saveState(); renderAll(true); }
+    return;
+  }
+  if (t0.closest("#printBtn")) { window.print(); return; }
+  if (t0.closest(".sidebar a")) setNav(false);
+});
+document.addEventListener("change", (ev) => {
+  const cb = ev.target.closest("[data-check]");
+  if (!cb) return;
+  if (cb.checked) state.checks[cb.dataset.check] = true;
+  else delete state.checks[cb.dataset.check];
+  saveState();
+  const step = STEP_BY_ID[cb.dataset.check.split(":")[0]];
+  const banner = document.getElementById("doneBanner");
+  if (banner && step) banner.classList.toggle("show", isDone(step));
+  renderSidebar();
+});
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") setNav(false); });
+window.addEventListener("hashchange", () => {
+  renderPage(); renderSidebar(); setNav(false);
+  window.scrollTo(0, 0);
+  const a = document.querySelector(".nav-item.active");
+  if (a) a.scrollIntoView({ block: "nearest" });
+});
+
+/* başlangıç */
+if (!currentId() && ORDER.includes(state.last) && state.last !== "start") {
+  history.replaceState(null, "", "#" + state.last);
+}
+renderAll(false);
+</script>
+</body>
+</html>
