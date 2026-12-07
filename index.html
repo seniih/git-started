@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ccircle cx='10' cy='9' r='3' fill='white'/%3E%3Ccircle cx='10' cy='23' r='3' fill='white'/%3E%3Ccircle cx='22' cy='14' r='3' fill='white'/%3E%3Cpath d='M10 12v8M22 17c0 4-6 3-10 5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#f7f8fa; --surface:#ffffff; --surface-2:#f1f3f6; --border:#dde1e7;
+  color-scheme:light;
+  --bg:#ffffff; --surface:#ffffff; --surface-2:#f1f3f6; --border:#dde1e7;
   --text:#1b1f24; --muted:#5b6470; --accent:#2563eb; --accent-soft:#e6eeff; --accent-text:#1d4ed8;
   --code-bg:#f3f5f8; --code-text:#1b1f24; --cm:#6b7280; --ph-bg:#fff1c2; --ph-text:#7a4b00;
   --ok:#15803d; --ok-bg:#ecfdf3; --ok-border:#a7e3be;
@@ -32,6 +33,7 @@
   }
 }
 :root[data-theme="dark"]{
+  color-scheme:dark;
   --bg:#0f1216; --surface:#161a20; --surface-2:#1c2129; --border:#2a313b;
   --text:#e6e9ee; --muted:#9aa4b2; --accent:#6f9bff; --accent-soft:#1b2a4a; --accent-text:#9dbbff;
   --code-bg:#0b0e12; --code-text:#e6e9ee; --cm:#8b95a3; --ph-bg:#4a3a10; --ph-text:#ffd87a;
@@ -221,7 +223,7 @@ td code{white-space:nowrap}
     <button data-set-os="win">Windows</button><button data-set-os="mac">Mac</button>
   </div>
   <div class="seg" role="group" id="langSeg" aria-label="Language">
-    <button data-set-lang="tr">TR</button><button data-set-lang="en">EN</button>
+    <button data-set-lang="en">EN</button><button data-set-lang="tr">TR</button>
   </div>
   <button class="icon-btn" id="themeBtn" aria-label="Theme"></button>
   <div class="bar"><i id="topBar"></i></div>
@@ -279,9 +281,8 @@ const UI = {
   glossary: t("Sözlük", "Glossary"),
   print: t("🖨️ Yazdır", "🖨️ Print"),
   storageWarn: t("İlerleme bu tarayıcıda kaydedilemiyor (gizli pencere olabilir). Sayfa yine de çalışır.", "Progress can't be saved in this browser (private window?). The page still works."),
-  themeAuto: t("Tema: sistem", "Theme: system"),
-  themeLight: t("Tema: açık", "Theme: light"),
-  themeDark: t("Tema: koyu", "Theme: dark"),
+  themeLight: t("Koyu temaya geç", "Switch to dark theme"),
+  themeDark: t("Açık temaya geç", "Switch to light theme"),
   menu: t("Menü", "Menu"),
   begin: t("Başla →", "Start →"),
   extrasEyebrow: t("Ek", "Extra"),
@@ -1958,8 +1959,12 @@ const saved = loadState();
 const state = {
   checks: (saved.checks && typeof saved.checks === "object") ? saved.checks : {},
   os: saved.os === "mac" || saved.os === "win" ? saved.os : detectOS(),
-  lang: saved.lang === "en" ? "en" : "tr",
-  theme: ["auto", "light", "dark"].includes(saved.theme) ? saved.theme : "auto",
+  // Varsayılan İngilizce; sadece kullanıcı elle seçtiyse kayıtlı dil kullanılır
+  lang: saved.langChosen && saved.lang === "tr" ? "tr" : "en",
+  langChosen: !!saved.langChosen,
+  // Varsayılan açık tema; sadece kullanıcı elle seçtiyse kayıtlı tema kullanılır
+  theme: saved.themeChosen && saved.theme === "dark" ? "dark" : "light",
+  themeChosen: !!saved.themeChosen,
   last: typeof saved.last === "string" ? saved.last : "start",
 };
 try { window.localStorage.setItem(LS_KEY + ":test", "1"); window.localStorage.removeItem(LS_KEY + ":test"); }
@@ -2190,11 +2195,10 @@ function applyChrome() {
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = ui(el.dataset.i18n); });
   document.querySelectorAll("[data-set-os]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setOs === state.os)));
   document.querySelectorAll("[data-set-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setLang === state.lang)));
-  if (state.theme === "auto") document.documentElement.removeAttribute("data-theme");
-  else document.documentElement.setAttribute("data-theme", state.theme);
+  document.documentElement.setAttribute("data-theme", state.theme);
   const tb = document.getElementById("themeBtn");
-  tb.textContent = state.theme === "auto" ? "◐" : state.theme === "light" ? "☀︎" : "☾";
-  tb.title = ui(state.theme === "auto" ? "themeAuto" : state.theme === "light" ? "themeLight" : "themeDark");
+  tb.textContent = state.theme === "light" ? "☾" : "☀︎";
+  tb.title = ui(state.theme === "light" ? "themeLight" : "themeDark");
   tb.setAttribute("aria-label", tb.title);
   document.getElementById("menuBtn").setAttribute("aria-label", ui("menu"));
 }
@@ -2249,11 +2253,12 @@ document.addEventListener("click", async (ev) => {
   }
   const langBtn = t0.closest("[data-set-lang]");
   if (langBtn) {
-    if (langBtn.dataset.setLang !== state.lang) { state.lang = langBtn.dataset.setLang; saveState(); renderAll(true); }
+    if (langBtn.dataset.setLang !== state.lang) { state.lang = langBtn.dataset.setLang; state.langChosen = true; saveState(); renderAll(true); }
     return;
   }
   if (t0.closest("#themeBtn")) {
-    state.theme = state.theme === "auto" ? "light" : state.theme === "light" ? "dark" : "auto";
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    state.themeChosen = true;
     saveState(); applyChrome(); return;
   }
   if (t0.closest("#menuBtn")) { setNav(!document.body.classList.contains("nav-open")); return; }
