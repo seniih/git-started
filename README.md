@@ -7,9 +7,9 @@
 
 | Oturum / Session | Konu / Topic |
 |---|---|
-| 1 · İlk yükleme / First upload | Kurulum, terminal, `git config`, `gh auth login`, `init/add/commit`, `.gitignore`, push, README, public vs private, teslim, güvenlik |
+| 1 · İlk yükleme / First upload | Kurulum, terminal, `git config`, `gh auth login`, `init/add/commit`, `.gitignore`, push, README, public vs private, güvenlik |
 | 2 · Günlük kullanım / Everyday use | add → commit → push döngüsü, commit mesajları, `pull/log/diff`, `restore/revert`, sık hatalar |
-| 3 · Ekip çalışması / Teamwork | Collaborator & clone, Issues, branch, Pull Request, merge conflict, GitHub Pages |
+| 3 · Ekip çalışması / Teamwork | Collaborator & clone, branch, Pull Request, merge conflict |
 | Ekler / Extras | Yazdırılabilir komut özeti, SSS & hata sözlüğü, terim sözlüğü |
 
 ## Özellikler / Features

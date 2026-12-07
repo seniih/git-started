@@ -156,6 +156,7 @@ pre .add{color:var(--ok)} pre .del{color:var(--danger)}
 details.alt{border:1px solid var(--border);border-radius:10px;background:var(--surface);margin:16px 0}
 details.alt>summary{cursor:pointer;padding:12px 16px;font-weight:600}
 details.alt>div{padding:0 16px 8px}
+.badge{display:inline-block;font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--tip);background:var(--tip-bg);border:1px solid var(--tip-border);border-radius:99px;padding:1px 8px;margin-right:8px;vertical-align:1px}
 
 .checklist{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:26px 0 12px}
 .checklist h2{margin:0 0 8px;font-size:17px}
@@ -364,6 +365,7 @@ const C = (code, opts = {}) => ({ type: "code", code, ...opts });
 const OS = (win, mac, opts = {}) => ({ type: "code", win, mac, ...opts });
 const OSP = (win, mac) => ({ type: "osp", win, mac });
 const DET = (title, blocks) => ({ type: "details", title, blocks });
+const OPT = (title, blocks) => ({ type: "details", title, blocks, opt: true });
 const TABLE = (head, rows) => ({ type: "table", head, rows });
 const HTML = (tr, en) => ({ type: "html", html: t(tr, en) });
 
@@ -401,6 +403,7 @@ const UI = {
   menu: t("Menü", "Menu"),
   begin: t("Başla →", "Start →"),
   extrasEyebrow: t("Ek", "Extra"),
+  optional: t("İsteğe bağlı", "Optional"),
   skip: t("İçeriğe geç", "Skip to content"),
   search: t("Ara veya hatayı yapıştır", "Search or paste an error"),
   searchLabel: t("Rehberde ara", "Search the guide"),
@@ -500,9 +503,6 @@ a91c2e4 Fix plot titles (Ayşe)
       t("E-postana gelen kodla hesabını doğrula.", "Verify your account with the code sent to your email."),
       t("GitHub senden <b>2FA</b> açmanı isteyecek: telefonuna bir doğrulayıcı uygulama (Google Authenticator, Microsoft Authenticator vb.) kur ve QR kodu okut. Verilen <b>kurtarma kodlarını (recovery codes)</b> indirip güvenli bir yere kaydet.", "GitHub will ask you to enable <b>2FA</b>: install an authenticator app (Google Authenticator, Microsoft Authenticator, etc.) and scan the QR code. Download the <b>recovery codes</b> and keep them somewhere safe."),
     ),
-    N("tip", t("💡 Öğrenci misin?", "💡 Student?"),
-      "<a href=\"https://education.github.com/pack\" target=\"_blank\" rel=\"noopener\">GitHub Student Developer Pack</a> ile okul e-postanı doğrulayarak ücretsiz ek özellikler alabilirsin. Bu ders için zorunlu değil.",
-      "With the <a href=\"https://education.github.com/pack\" target=\"_blank\" rel=\"noopener\">GitHub Student Developer Pack</a> you get extra features for free by verifying your school email. Not required for this course."),
   ],
   expected: { text: t("github.com'a girince sağ üstte profil resmin görünür. <code>github.com/KULLANICI_ADIN</code> adresi profilini açar.", "When you open github.com you see your avatar at the top right. <code>github.com/YOUR_USERNAME</code> opens your profile.") },
   errors: [
@@ -704,9 +704,10 @@ git config --global pull.rebase false`)),
       t("<b>pull.rebase false</b>: Oturum 2'de göreceğimiz <code>git pull</code> komutu basit yöntemle (merge) çalışsın. Şimdi ayarlarsak ileride kafa karıştıran bir hata almayız.", "<b>pull.rebase false</b>: makes <code>git pull</code> (Session 2) use the simple method (merge). Setting it now avoids a confusing error later."),
     ),
     C("git config --global --list", { label: t("Kontrol", "Check") }),
-    N("tip", t("🔒 E-postanı gizlemek istersen", "🔒 Want to keep your email private?"),
-      "GitHub → <b>Settings → Emails</b> → “Keep my email addresses private” kutusunu işaretle. Orada gösterilen <code>12345678+kullanici@users.noreply.github.com</code> biçimindeki adresi <code>user.email</code> olarak kullan.",
-      "GitHub → <b>Settings → Emails</b> → tick “Keep my email addresses private”. Use the <code>12345678+username@users.noreply.github.com</code> address shown there as your <code>user.email</code>."),
+    OPT(t("E-posta adresini gizlemek", "Keeping your email private"), [
+      P("GitHub → <b>Settings → Emails</b> → “Keep my email addresses private” kutusunu işaretle. Orada gösterilen <code>12345678+kullanici@users.noreply.github.com</code> biçimindeki adresi <code>user.email</code> olarak kullan.",
+        "GitHub → <b>Settings → Emails</b> → tick “Keep my email addresses private”. Use the <code>12345678+username@users.noreply.github.com</code> address shown there as your <code>user.email</code>."),
+    ]),
   ],
   expected: {
     code: t(`user.name=Ayşe Yılmaz
@@ -1049,7 +1050,7 @@ git log --oneline`)),
       t("github.com'da sağ üstteki <b>+</b> → <b>New repository</b>.", "On github.com, top right <b>+</b> → <b>New repository</b>."),
       t("<b>Repository name</b>: klasör adınla aynı olsun, ör. <code>dna-analiz</code> (küçük harf, boşluk yerine tire).", "<b>Repository name</b>: same as your folder, e.g. <code>dna-analysis</code> (lowercase, dashes instead of spaces)."),
       t("<b>Description</b>: bir cümlelik açıklama (isteğe bağlı).", "<b>Description</b>: one sentence (optional)."),
-      t("<b>Private</b> veya <b>Public</b> seç. Emin değilsen <b>Private</b> (farkı 1.12'de).", "Choose <b>Private</b> or <b>Public</b>. If unsure: <b>Private</b> (see 1.12)."),
+      t("<b>Public</b> veya <b>Private</b> seç. Farkını 1.12'de anlatıyoruz; sonradan da değiştirebilirsin.", "Choose <b>Public</b> or <b>Private</b>. 1.12 explains the difference; you can change it later."),
       t("<b>Hash algorithm</b> sorulursa <b>SHA-1</b> seç. <i>Ne bu?</i> Git her commit'e içeriğinden hesaplanan bir kimlik kodu (hash) verir, ör. <code>3f2a91c</code>. SHA-1 ve SHA-256 bu kodu üreten iki farklı yöntem. Bilgisayarındaki Git varsayılan olarak SHA-1 kullanır ve iki yöntem birbiriyle uyumlu değil: SHA-256 seçersen push edemezsin. Bu seçim sonradan değiştirilemez.", "If asked for a <b>Hash algorithm</b>, choose <b>SHA-1</b>. <i>What is it?</i> Git gives every commit an ID computed from its content (a hash), e.g. <code>3f2a91c</code>. SHA-1 and SHA-256 are two ways of computing it. Git on your computer uses SHA-1 by default and the two aren't compatible: pick SHA-256 and your push will fail. This can't be changed later."),
       t("⚠️ <b>README, .gitignore, license EKLEME</b>. Hepsi boş kalsın. Bizde zaten var; eklersen push reddedilir.", "⚠️ <b>Do NOT add README, .gitignore or license</b>. Leave them empty. We already have them; adding them causes a rejected push."),
       t("<b>Create repository</b>. Açılan sayfada “…or push an existing repository from the command line” kutusundaki adres senin repo adresin.", "<b>Create repository</b>. The address in the “…or push an existing repository from the command line” box is your repo URL."),
@@ -1067,9 +1068,11 @@ git remote add origin https://github.com/YOUR_USERNAME/REPO_NAME.git
 git branch -M main
 # Send it. -u: "always push here from now on" (first time only)
 git push -u origin main`)),
-    N("tip", t("💡 Kısayol (GitHub CLI ile)", "💡 Shortcut (with GitHub CLI)"),
-      "Yukarıdaki iki adımın hepsini tek komutla yapabilirsin. GitHub'da repoyu oluşturur, bağlar ve gönderir: <pre>gh repo create dna-analiz --private --source=. --push</pre>",
-      "You can do both steps above with one command. It creates the GitHub repo, connects it and pushes: <pre>gh repo create dna-analysis --private --source=. --push</pre>"),
+    OPT(t("Tek komutla kısayol (GitHub CLI)", "One-command shortcut (GitHub CLI)"), [
+      P("Yukarıdaki iki adımı tek komutla da yapabilirsin: GitHub'da repoyu oluşturur, bağlar ve gönderir. Public istiyorsan <code>--private</code> yerine <code>--public</code> yaz.",
+        "You can also do both steps above with one command: it creates the GitHub repo, connects it and pushes. For a public repo use <code>--public</code> instead of <code>--private</code>."),
+      C(t("gh repo create dna-analiz --private --source=. --push", "gh repo create dna-analysis --private --source=. --push")),
+    ]),
   ],
   expected: {
     code: t(`Enumerating objects: 4, done.
@@ -1137,10 +1140,7 @@ python analiz.py data/ornek.fasta
 Çıktı: \`sonuclar/gc_orani.png\`
 
 ## Veri
-Büyük veri dosyaları repoda yoktur. [Buradan](https://ornek.com/veri) indirip \`data/raw/\` klasörüne koyun.
-
-## Ders
-BYM 201 – Hesaplamalı Biyoloji, 2026 Güz`,
+Büyük veri dosyaları repoda yoktur. [Buradan](https://ornek.com/veri) indirip \`data/raw/\` klasörüne koyun.`,
 `# DNA Sequence Analysis
 
 This project calculates the GC content of DNA sequences in a FASTA file and plots it.
@@ -1168,10 +1168,7 @@ python analysis.py data/sample.fasta
 Output: \`results/gc_content.png\`
 
 ## Data
-Large data files are not in the repo. Download them [here](https://example.com/data) and put them in \`data/raw/\`.
-
-## Course
-BME 201 – Computational Biology, Fall 2026`), { plain: true, label: "README.md" }),
+Large data files are not in the repo. Download them [here](https://example.com/data) and put them in \`data/raw/\`.`), { plain: true, label: "README.md" }),
     N("tip", t("💡 requirements.txt", "💡 requirements.txt"),
       "Projende kullandığın paketleri alt alta yazdığın basit bir dosya. Örneğin <code>numpy</code>, <code>pandas</code>, <code>matplotlib</code>, <code>biopython</code>. Elle yazmak en temizi.",
       "A simple file listing the packages your project uses, one per line, e.g. <code>numpy</code>, <code>pandas</code>, <code>matplotlib</code>, <code>biopython</code>. Writing it by hand is cleanest."),
@@ -1189,82 +1186,65 @@ git push`)),
   ],
   check: [
     t("README'de proje adı, ne yaptığı, nasıl kurulup çalıştırılacağı var.", "My README has the name, what it does, and how to set up and run it."),
-    t("Ekipteki herkesin adı README'de.", "Every team member's name is in the README."),
+    t("Ekip projesiyse herkesin adı README'de.", "If it's a team project, everyone's name is in the README."),
     t("README GitHub'da biçimlenmiş görünüyor.", "The README looks formatted on GitHub."),
   ],
 },
 {
   id: "1-12", s: 1,
-  title: t("Public mi, Private mi? Hocana teslim", "Public or private? Submitting to your instructor"),
+  title: t("Public mi, Private mi? Linki paylaşma", "Public or private? Sharing the link"),
   terms: [
     ["public", t("Herkese açık repo. İnternetteki herkes görebilir (değiştiremez).", "Open to everyone. Anyone can see it (not change it).")],
-    ["private", t("Gizli repo. Sadece sen ve davet ettiklerin görebilir.", "Only you and people you invite can see it.")],
-    ["collaborator", t("Repoya davet ettiğin kişi. Görebilir ve değişiklik gönderebilir.", "Someone you invite. They can see and push changes.")],
+    ["private", t("Gizli repo. Sadece sen ve erişim verdiğin kişiler görebilir.", "Only you and people you give access to can see it.")],
+    ["collaborator", t("Repoya erişim verdiğin kişi. Görebilir ve değişiklik gönderebilir.", "Someone you give access to. They can see it and push changes.")],
   ],
-  why: t("Ödevini herkes görsün mü, sadece hocan mı? Ödev teslimlerinde, hocan aksini söylemedikçe: <b>Private repo + hocayı collaborator olarak davet et.</b> Böylece başkaları kopyalayamaz. Dönem bitince istersen public yapıp CV'ne ekleyebilirsin.",
-         "Should everyone see your assignment, or just your instructor? For submissions, unless told otherwise: <b>private repo + invite your instructor as a collaborator.</b> That way nobody can copy it. After the term you can make it public for your CV."),
+  why: t("GitHub'daki her repo ya <b>public</b> (herkese açık) ya da <b>private</b> (gizli) olur. Hangisini seçeceğin sana ve projenin ihtiyacına kalmış. Bu adımda farkı ve iki durumda da linki nasıl paylaşacağını görüyoruz.",
+         "Every GitHub repo is either <b>public</b> or <b>private</b>. Which one you pick is up to you and your project. This step explains the difference and how to share the link in each case."),
   body: [
     TABLE([t("", ""), "Public", "Private"], [
-      [t("Kim görür?", "Who sees it?"), t("Herkes", "Everyone"), t("Sen + davet ettiklerin", "You + invited people")],
-      [t("Ne zaman?", "When?"), t("Portfolyo, açık kaynak, bitmiş proje, GitHub Pages sitesi", "Portfolio, open source, finished projects, GitHub Pages sites"), t("Ödev teslimi, devam eden iş, hassas veri ihtimali", "Assignments, work in progress, possible sensitive data")],
-      [t("Risk", "Risk"), t("Kopyalanabilir; yanlışlıkla yüklenen şifre herkese açık olur", "Can be copied; a leaked password is public"), t("Hoca davet edilmezse göremez (404)", "Instructor can't see it without an invite (404)")],
+      [t("Kim görür?", "Who sees it?"), t("İnternetteki herkes", "Anyone on the internet"), t("Sen ve erişim verdiğin kişiler", "You and the people you give access to")],
+      [t("Linki açan ne görür?", "What does someone opening the link see?"), t("Projeyi hemen görür", "The project, right away"), t("Erişimi yoksa 404 (sayfa bulunamadı)", "A 404 (not found) unless they have access")],
+      [t("Dikkat", "Keep in mind"), t("Kodu herkes okuyup kopyalayabilir; yanlışlıkla yüklenen bir şifre herkese açık olur", "Anyone can read and copy the code; an accidentally pushed password is public"), t("Projeyi görmesi gereken herkese tek tek erişim vermen gerekir", "You must give access to each person who needs to see it")],
     ]),
-    H("Hocana erişim ver (Private repo)", "Give your instructor access (private repo)"),
+    H("Linki paylaşma", "Sharing the link"),
+    P("Repo adresin: <code>https://github.com/KULLANICI_ADIN/REPO_ADI</code>. Public ise bu linki paylaşman yeterli.",
+      "Your repo address: <code>https://github.com/YOUR_USERNAME/REPO_NAME</code>. If it's public, sharing this link is enough."),
+    H("Private seçtiysen: erişim verme", "If you chose private: giving access"),
+    P("Private bir repoyu başka biri görecekse (ör. hocan veya ekip arkadaşın), ona erişim vermen gerekir:",
+      "If someone else needs to see a private repo (e.g. your instructor or a teammate), you have to give them access:"),
     OL(
       t("Repo sayfasında üst menüden <b>Settings</b> (profil ayarların değil, <b>repo</b>nun Settings'i; dar ekranda <b>…</b> menüsünde olabilir).", "On the repo page, top menu → <b>Settings</b> (the <b>repo</b>'s settings, not your profile; on narrow screens it may be under <b>…</b>)."),
       t("Sol menüde <b>Collaborators</b> (Access başlığı altında). GitHub şifre/2FA onayı isteyebilir.", "Left menu → <b>Collaborators</b> (under Access). GitHub may ask for password/2FA."),
-      t("<b>Add people</b> → hocanın GitHub kullanıcı adını veya e-postasını yaz → seç → <b>Add … to this repository</b>.", "<b>Add people</b> → type your instructor's GitHub username or email → select → <b>Add … to this repository</b>."),
-      t("Hoca e-postadaki daveti kabul edene kadar “Pending invite” görünür. Davet <b>7 gün</b> geçerli; süresi dolarsa tekrar gönder.", "It shows “Pending invite” until accepted. Invitations expire after <b>7 days</b>; resend if needed."),
+      t("<b>Add people</b> → kişinin GitHub kullanıcı adını veya e-postasını yaz → seç → <b>Add … to this repository</b>.", "<b>Add people</b> → type the person's GitHub username or email → select → <b>Add … to this repository</b>."),
+      t("Kişi e-postadaki daveti kabul edene kadar “Pending invite” görünür. Davet <b>7 gün</b> geçerli; süresi dolarsa tekrar gönder.", "It shows “Pending invite” until they accept. Invitations expire after <b>7 days</b>; resend if needed."),
     ),
-    H("Teslim linki", "Submission link"),
-    P("Teslim ettiğin şey repo adresi: <code>https://github.com/KULLANICI_ADIN/REPO_ADI</code>. Teslim anını sabitlemek istersen bir <b>etiket (tag)</b> koy. Sonra değişiklik yapsan bile hocan teslim halini görebilir:",
-      "You submit the repo address: <code>https://github.com/YOUR_USERNAME/REPO_NAME</code>. To freeze the submitted version, add a <b>tag</b>. Even if you change things later, your instructor can see the submitted state:"),
-    C(t(`git tag teslim-1
-git push origin teslim-1
-# Etiket linki: https://github.com/KULLANICI_ADIN/REPO_ADI/tree/teslim-1`,
-`git tag submission-1
-git push origin submission-1
-# Tag link: https://github.com/YOUR_USERNAME/REPO_NAME/tree/submission-1`)),
-    C(t(`Merhaba Hocam,
-
-BYM 201 proje teslimimiz: https://github.com/KULLANICI_ADIN/REPO_ADI
-Teslim sürümü: https://github.com/KULLANICI_ADIN/REPO_ADI/tree/teslim-1
-
-Repo private; sizi collaborator olarak davet ettik (GitHub kullanıcı adınız: HOCANIN_KULLANICI_ADI).
-Çalıştırma talimatları README dosyasındadır.
-
-Ekip: Ayşe Yılmaz, Mehmet Demir, ...
-İyi çalışmalar.`,
-`Dear Professor,
-
-Our BME 201 project: https://github.com/YOUR_USERNAME/REPO_NAME
-Submitted version: https://github.com/YOUR_USERNAME/REPO_NAME/tree/submission-1
-
-The repo is private; we invited you as a collaborator (your GitHub username: INSTRUCTOR_USERNAME).
-Instructions for running it are in the README.
-
-Team: Ayse Yilmaz, Mehmet Demir, ...
-Best regards.`), { plain: true, label: t("Teslim e-postası şablonu", "Submission email template") }),
     H("Görünürlüğü sonradan değiştirme", "Changing visibility later"),
     P("Repo → <b>Settings → General</b> → sayfanın en altında <b>Danger Zone → Change visibility</b> → onay için repo adını yaz.",
       "Repo → <b>Settings → General</b> → bottom of the page <b>Danger Zone → Change visibility</b> → type the repo name to confirm."),
     N("warn", t("⚠️ Private → Public yapmadan önce", "⚠️ Before going private → public"),
       "Public yapınca <b>geçmişteki tüm commit'ler</b> de görünür olur. Geçmişte bir şifre veya <code>.env</code> commit edildiyse önce 1.13'e bak.",
       "Making it public exposes <b>every past commit</b> too. If a password or <code>.env</code> was ever committed, see 1.13 first."),
+    OPT(t("Bir sürümü etiketlemek (tag)", "Tagging a version"), [
+      P("Belirli bir anı sabitlemek istersen (ör. teslim ettiğin hal) bir etiket koyabilirsin. Sonra değişiklik yapsan bile o hal etiket linkinden görülebilir:",
+        "To freeze a specific moment (e.g. the version you submitted), add a tag. Even if you change things later, that version stays visible at the tag link:"),
+      C(t(`git tag v1.0
+git push origin v1.0
+# Etiket linki: https://github.com/KULLANICI_ADIN/REPO_ADI/tree/v1.0`,
+`git tag v1.0
+git push origin v1.0
+# Tag link: https://github.com/YOUR_USERNAME/REPO_NAME/tree/v1.0`)),
+    ]),
   ],
-  expected: {
-    code: " * [new tag]         teslim-1 -> teslim-1",
-    text: t("Settings → Collaborators'ta hocanın adı “Pending invite” veya (kabul ettiyse) listede görünür. GitHub'da “Tags” altında etiketin var.", "Settings → Collaborators shows your instructor as “Pending invite” or (once accepted) in the list. Your tag appears under “Tags” on GitHub."),
-  },
+  expected: { text: t("Linki açınca proje görünüyor. (Private ise sadece erişimi olan hesaplar görür; diğerleri 404 alır.)", "Opening the link shows the project. (If private, only accounts with access see it; everyone else gets a 404.)") },
   errors: [
     { q: t("Settings sekmesini göremiyorum", "I can't see the Settings tab"), a: t("Repo sahibi sen değilsin (sadece sahibi görür) ya da ekran dar, <b>…</b> menüsüne bak.", "You're not the owner (only owners see it) or the screen is narrow; look under <b>…</b>.") },
-    { q: t("Hoca linke tıklayınca 404 görüyor", "Instructor sees a 404"), a: t("Private repoda davet kabul edilmeden 404 normaldir. Davetin kabul edildiğinden ve hocanın doğru hesapla giriş yaptığından emin ol.", "On a private repo, a 404 before accepting the invite is normal. Make sure the invite was accepted and they're logged into the right account.") },
-    { q: t("Hocanın kullanıcı adı bulunamıyor", "Can't find the instructor's username"), a: t("Kullanıcı adını hocana sor ya da GitHub'a kayıtlı e-postasıyla dene.", "Ask them for their username or try their GitHub email.") },
+    { q: t("Linki açan kişi 404 görüyor", "Someone opening the link sees a 404"), a: t("Repo private ve kişinin erişimi yok. Davet gönderildi mi, kabul edildi mi, kişi doğru hesapla giriş yaptı mı kontrol et.", "The repo is private and they don't have access. Check that the invite was sent and accepted, and that they're logged into the right account.") },
+    { q: t("Kişinin kullanıcı adı bulunamıyor", "Can't find the person's username"), a: t("Kullanıcı adını kendisine sor ya da GitHub'a kayıtlı e-postasıyla dene.", "Ask them for their username or try their GitHub email.") },
   ],
   check: [
-    t("Repo görünürlüğünü bilinçli seçtim (ödevse Private).", "I chose visibility on purpose (private for assignments)."),
-    t("Hocamı collaborator olarak davet ettim (private ise).", "I invited my instructor as a collaborator (if private)."),
-    t("Teslim linkini (ve isteğe bağlı etiketi) hazırladım.", "I prepared the submission link (and optional tag)."),
+    t("Public ile private arasındaki farkı anladım.", "I understand the difference between public and private."),
+    t("Repomun görünürlüğünü seçtim.", "I chose my repo's visibility."),
+    t("Private ise, görmesi gereken kişilere erişim verdim.", "If private, I gave access to everyone who needs to see it."),
   ],
 },
 {
@@ -1373,9 +1353,9 @@ nothing to commit, working tree clean`,
     t("<code>.gitignore</code> var; GitHub'da <code>__pycache__</code>, <code>.venv</code>, <code>.ipynb_checkpoints</code> yok.", "<code>.gitignore</code> exists; no <code>__pycache__</code>, <code>.venv</code>, <code>.ipynb_checkpoints</code> on GitHub."),
     t("<code>.env</code>, şifre, API anahtarı, kişisel/hasta verisi yok.", "No <code>.env</code>, passwords, API keys or personal/patient data."),
     t("100 MB'tan büyük dosya yok.", "No file larger than 100 MB."),
-    t("Private ise hocam collaborator olarak davet edildi.", "If private, my instructor is invited as a collaborator."),
-    t("Ekipteki herkesin adı README'de.", "Every team member is named in the README."),
-    t("Teslim linkini hocama gönderdim.", "I sent the submission link to my instructor."),
+    t("Repo private ise, görmesi gereken kişilerin erişimi var.", "If the repo is private, everyone who needs to see it has access."),
+    t("Ekip projesiyse herkesin adı README'de.", "If it's a team project, everyone is named in the README."),
+    t("Repo linkini teslim ettim.", "I submitted the repo link."),
   ],
 },
 
@@ -1663,13 +1643,12 @@ git push`)),
 /* ---------------- OTURUM 3 ---------------- */
 {
   id: "3-1", s: 3,
-  title: t("Ekibi kur: collaborator, clone, Issues", "Set up the team: collaborators, clone, Issues"),
+  title: t("Ekibi kur: collaborator ve clone", "Set up the team: collaborators & clone"),
   terms: [
     ["clone", t("GitHub'daki bir reponun tamamını (geçmişiyle) bilgisayarına kopyala.", "Copy a whole GitHub repo (with history) to your computer.")],
-    ["issue", t("Repodaki yapılacak iş / hata kaydı. Ekibin ortak yapılacaklar listesi.", "A task or bug entry in the repo. The team's shared to-do list.")],
   ],
-  why: t("Grup projesinde <b>tek bir ortak repo</b> olur: bir kişi oluşturur, diğerlerini davet eder, herkes kendi bilgisayarına kopyalar (clone). İş bölümünü de Issues ile yaparsınız.",
-         "A group project has <b>one shared repo</b>: one person creates it and invites the others, everyone copies it to their computer (clone). You divide the work with Issues."),
+  why: t("Grup projesinde <b>tek bir ortak repo</b> olur: bir kişi oluşturur, diğerlerini davet eder, herkes kendi bilgisayarına kopyalar (clone).",
+         "A group project has <b>one shared repo</b>: one person creates it and invites the others, everyone copies it to their computer (clone)."),
   body: [
     H("1) Repo sahibi: ekip arkadaşlarını davet et", "1) Repo owner: invite teammates"),
     P("1.12'deki gibi: Repo → <b>Settings → Collaborators → Add people</b> → her arkadaşın GitHub kullanıcı adı. Herkes daveti e-postasından ya da <a href=\"https://github.com/notifications\" target=\"_blank\" rel=\"noopener\">github.com/notifications</a> sayfasından kabul eder.",
@@ -1696,14 +1675,16 @@ cd REPO_NAME`)
     N("tip", t("💡 Clone yapınca", "💡 After cloning"),
       "<code>git init</code>, <code>remote add</code> veya <code>-u</code> gerekmez, hepsi hazır gelir. Doğrudan <code>pull</code> / <code>add</code> / <code>commit</code> / <code>push</code> ile çalışırsın. Clone'u başka bir reponun <b>içinde</b> yapma.",
       "No <code>git init</code>, <code>remote add</code> or <code>-u</code> needed; it's all set up. Just <code>pull</code> / <code>add</code> / <code>commit</code> / <code>push</code>. Don't clone <b>inside</b> another repo."),
-    H("3) Issues ile iş bölümü", "3) Divide work with Issues"),
-    OL(
-      t("Repo → <b>Issues</b> sekmesi → <b>New issue</b>.", "Repo → <b>Issues</b> tab → <b>New issue</b>."),
-      t("Başlık: “FASTA okuyucu boş satırda çöküyor” gibi net bir cümle. Açıklamaya ayrıntı yaz.", "Title: a clear sentence like “FASTA reader crashes on empty lines”. Add details in the description."),
-      t("Sağda <b>Assignees</b>: işi kim yapacak? <b>Labels</b>: <code>bug</code> (hata), <code>enhancement</code> (yeni özellik)…", "On the right, <b>Assignees</b>: who'll do it? <b>Labels</b>: <code>bug</code>, <code>enhancement</code>…"),
-      t("Her issue bir numara alır (#3). Commit veya PR açıklamasına <code>Fixes #3</code> yazarsan, değişiklik main'e birleştiğinde issue otomatik kapanır.", "Each issue gets a number (#3). Write <code>Fixes #3</code> in a commit or PR description and the issue closes automatically when merged into main."),
-    ),
-    P("Issues sekmesi görünmüyorsa: Settings → General → Features → <b>Issues</b> kutusunu işaretle.", "No Issues tab? Settings → General → Features → tick <b>Issues</b>."),
+    OPT(t("Issues ile iş bölümü", "Dividing work with Issues"), [
+      P("<b>Issue</b>, repodaki bir yapılacak iş ya da hata kaydıdır. Ekip için ortak bir yapılacaklar listesi gibi kullanılabilir.", "An <b>issue</b> is a task or bug entry in the repo. A team can use them as a shared to-do list."),
+      OL(
+        t("Repo → <b>Issues</b> sekmesi → <b>New issue</b>.", "Repo → <b>Issues</b> tab → <b>New issue</b>."),
+        t("Başlık: “FASTA okuyucu boş satırda çöküyor” gibi net bir cümle. Açıklamaya ayrıntı yaz.", "Title: a clear sentence like “FASTA reader crashes on empty lines”. Add details in the description."),
+        t("Sağda <b>Assignees</b>: işi kim yapacak? <b>Labels</b>: <code>bug</code> (hata), <code>enhancement</code> (yeni özellik)…", "On the right, <b>Assignees</b>: who'll do it? <b>Labels</b>: <code>bug</code>, <code>enhancement</code>…"),
+        t("Her issue bir numara alır (#3). Commit veya PR açıklamasına <code>Fixes #3</code> yazarsan, değişiklik main'e birleştiğinde issue otomatik kapanır.", "Each issue gets a number (#3). Write <code>Fixes #3</code> in a commit or PR description and the issue closes automatically when merged into main."),
+      ),
+      P("Issues sekmesi görünmüyorsa: Settings → General → Features → <b>Issues</b> kutusunu işaretle.", "No Issues tab? Settings → General → Features → tick <b>Issues</b>."),
+    ]),
   ],
   expected: {
     code: t(`Cloning into 'REPO_ADI'...
@@ -1723,7 +1704,6 @@ Receiving objects: 100% (12/12), done.`),
   check: [
     t("Ekipte herkes ortak repoya collaborator olarak eklendi.", "Everyone is a collaborator on the shared repo."),
     t("Repoyu clone ettim (sahibi değilsem).", "I cloned the repo (if I'm not the owner)."),
-    t("En az bir issue açıp birine atadık.", "We created at least one issue and assigned it."),
   ],
 },
 {
@@ -1800,11 +1780,10 @@ git switch main`)),
     OL(
       t("Dalını push et (3.2).", "Push your branch (3.2)."),
       t("GitHub'da repo sayfasında sarı bir kutu belirir: “<i>grafik-ekle had recent pushes</i>” → <b>Compare & pull request</b>. Görünmüyorsa: <b>Pull requests</b> sekmesi → <b>New pull request</b> → <b>base: main ← compare: grafik-ekle</b>.", "On the repo page a yellow banner appears: “<i>add-plot had recent pushes</i>” → <b>Compare & pull request</b>. If not: <b>Pull requests</b> tab → <b>New pull request</b> → <b>base: main ← compare: add-plot</b>."),
-      t("<b>Başlık</b> ve <b>açıklama</b> yaz: ne yaptın, nasıl test ettin, hangi issue'yu kapatıyor (<code>Fixes #3</code>).", "Write a <b>title</b> and <b>description</b>: what you did, how you tested it, which issue it closes (<code>Fixes #3</code>)."),
-      t("Sağda <b>Reviewers</b> → bir ekip arkadaşını seç → <b>Create pull request</b>.", "On the right, <b>Reviewers</b> → pick a teammate → <b>Create pull request</b>."),
-      t("<b>İnceleyen kişi:</b> <b>Files changed</b> sekmesi → satırın yanındaki <b>+</b> ile yorum → <b>Review changes</b> → <i>Approve</i> (onayla) veya <i>Request changes</i> (değişiklik iste).", "<b>Reviewer:</b> <b>Files changed</b> tab → click <b>+</b> next to a line to comment → <b>Review changes</b> → <i>Approve</i> or <i>Request changes</i>."),
-      t("Düzeltme istenirse aynı dalda commit + push yap. PR kendiliğinden güncellenir.", "If changes are requested, commit + push on the same branch. The PR updates automatically."),
-      t("Onaylandıktan sonra <b>Merge pull request → Confirm merge</b> → <b>Delete branch</b>.", "Once approved: <b>Merge pull request → Confirm merge</b> → <b>Delete branch</b>."),
+      t("<b>Başlık</b> ve <b>açıklama</b> yaz: ne yaptın, nasıl test ettin, nasıl test ettin.", "Write a <b>title</b> and <b>description</b>: what you did, how you tested it."),
+      t("<b>Create pull request</b>.", "<b>Create pull request</b>."),
+      t("Değişiklik yapman gerekirse aynı dalda commit + push yap. PR kendiliğinden güncellenir.", "If you need to change something, commit + push on the same branch. The PR updates automatically."),
+      t("Hazır olunca <b>Merge pull request → Confirm merge</b> → <b>Delete branch</b>.", "When ready: <b>Merge pull request → Confirm merge</b> → <b>Delete branch</b>."),
       t("Herkes kendi bilgisayarında main'i günceller:", "Everyone updates main locally:"),
     ),
     C(t(`git switch main
@@ -1815,30 +1794,33 @@ git branch -d grafik-ekle`,
 git pull
 # Delete the local branch you no longer need
 git branch -d add-plot`)),
-    C(t(`## Ne yaptım?
+    OPT(t("Arkadaşına inceletmek (review)", "Asking a teammate to review"), [
+      OL(
+        t("PR'ı açarken sağdaki <b>Reviewers</b>'tan bir ekip arkadaşını seç.", "When opening the PR, pick a teammate under <b>Reviewers</b> on the right."),
+        t("İnceleyen kişi <b>Files changed</b> sekmesinde satırın yanındaki <b>+</b> ile yorum yazar → <b>Review changes</b> → <i>Approve</i> (onayla) veya <i>Request changes</i> (değişiklik iste).", "The reviewer comments with <b>+</b> next to a line in <b>Files changed</b> → <b>Review changes</b> → <i>Approve</i> or <i>Request changes</i>."),
+      ),
+    ]),
+    OPT(t("PR açıklama şablonu", "PR description template"), [
+        C(t(`## Ne yaptım?
 FASTA dosyasından GC oranı grafiği çizen fonksiyonu ekledim.
 
 ## Nasıl test ettim?
-data/ornek.fasta ile çalıştırdım, sonuclar/gc_orani.png oluştu.
-
-Fixes #3`,
+data/ornek.fasta ile çalıştırdım, sonuclar/gc_orani.png oluştu.`,
 `## What did I do?
 Added a function that plots GC content from a FASTA file.
 
 ## How did I test it?
-Ran it with data/sample.fasta; results/gc_content.png was created.
-
-Fixes #3`), { plain: true, label: t("PR açıklama şablonu", "PR description template") }),
+Ran it with data/sample.fasta; results/gc_content.png was created.`), { plain: true, label: t("PR açıklama şablonu", "PR description template") }),
+    ]),
   ],
-  expected: { text: t("PR sayfasında mor <b>Merged</b> etiketi görünür. main'de değişiklikler var ve bağlı issue kapandı.", "The PR shows a purple <b>Merged</b> label. main has the changes and the linked issue is closed.") },
+  expected: { text: t("PR sayfasında mor <b>Merged</b> etiketi görünür. main'de değişiklikler var.", "The PR shows a purple <b>Merged</b> label. main has the changes.") },
   errors: [
     { e: "This branch has conflicts that must be resolved", a: t("main'de aynı satırlar değişmiş. GitHub'daki <b>Resolve conflicts</b> butonunu kullan ya da yerelde çöz (3.4).", "The same lines changed on main. Use GitHub's <b>Resolve conflicts</b> button or resolve locally (3.4).") },
     { q: t("“Compare & pull request” kutusu çıkmadı", "No “Compare & pull request” banner"), a: t("Pull requests → New pull request yolunu kullan; <b>base</b>'in <code>main</code>, <b>compare</b>'in senin dalın olduğundan emin ol.", "Use Pull requests → New pull request; make sure <b>base</b> is <code>main</code> and <b>compare</b> is your branch.") },
     { e: "error: The branch 'grafik-ekle' is not fully merged.", a: t("PR henüz birleşmemiş olabilir. GitHub'da “Merged” olduğundan eminsen <code>git branch -D grafik-ekle</code>.", "The PR may not be merged yet. If GitHub says “Merged”, use <code>git branch -D add-plot</code>.") },
   ],
   check: [
-    t("Dalımdan bir PR açtım ve bir arkadaşımı reviewer seçtim.", "I opened a PR from my branch and added a reviewer."),
-    t("Bir arkadaşımın PR'ını inceleyip yorum yaptım / onayladım.", "I reviewed a teammate's PR and commented / approved."),
+    t("Dalımdan bir PR açtım.", "I opened a PR from my branch."),
     t("PR merge edildi ve yerelde <code>git pull</code> ile main'i güncelledim.", "The PR was merged and I updated main with <code>git pull</code>."),
   ],
 },
@@ -1902,68 +1884,6 @@ Automatic merge failed; fix conflicts and then commit the result.`,
     t("<code>git merge --abort</code> ile vazgeçebileceğimi biliyorum.", "I know I can bail out with <code>git merge --abort</code>."),
   ],
 },
-{
-  id: "3-5", s: 3,
-  title: t("GitHub Pages ile yayınlama", "Publishing with GitHub Pages"),
-  terms: [
-    ["GitHub Pages", t("Repodaki HTML dosyalarını ücretsiz bir web sitesi olarak yayınlayan GitHub özelliği.", "A GitHub feature that publishes HTML files in a repo as a free website.")],
-  ],
-  why: t("GitHub, repodaki bir <code>index.html</code> dosyasını <code>KULLANICI_ADIN.github.io/REPO_ADI</code> adresinde ücretsiz yayınlayabilir. Şu an okuduğun bu rehber de böyle yayınlanıyor. Proje sayfası, poster veya kişisel portfolyo için ideal.",
-         "GitHub can publish an <code>index.html</code> from your repo at <code>YOUR_USERNAME.github.io/REPO_NAME</code> for free. The guide you're reading is published this way. Great for project pages, posters or a portfolio."),
-  body: [
-    N("warn", t("⚠️ Ücretsiz hesapta", "⚠️ On a free account"),
-      "GitHub Pages için repo <b>public</b> olmalı. Ödev reponu açmak yerine Pages için ayrı bir repo kullan.",
-      "The repo must be <b>public</b> for GitHub Pages. Use a separate repo instead of making your assignment public."),
-    H("1) Deneme sayfası hazırla", "1) Make a test page"),
-    P("Yeni bir <b>public</b> repo aç (ör. <code>merhaba-sayfa</code>), clone et ve kök klasöre <code>index.html</code> oluştur:", "Create a new <b>public</b> repo (e.g. <code>hello-page</code>), clone it and create <code>index.html</code> in the root:"),
-    C(t(`<!doctype html>
-<html lang="tr">
-<head>
-  <meta charset="utf-8">
-  <title>Merhaba</title>
-</head>
-<body>
-  <h1>Merhaba, ben Ayşe!</h1>
-  <p>Biyomühendislik öğrencisiyim. Projelerim yakında burada.</p>
-</body>
-</html>`,
-`<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Hello</title>
-</head>
-<body>
-  <h1>Hi, I'm Ayse!</h1>
-  <p>Bioengineering student. My projects are coming soon.</p>
-</body>
-</html>`), { plain: true, label: "index.html" }),
-    C(t(`git add index.html
-git commit -m "İlk sayfa"
-git push`, `git add index.html
-git commit -m "First page"
-git push`)),
-    H("2) Pages'i aç", "2) Turn on Pages"),
-    OL(
-      t("Repo → <b>Settings</b> → sol menüde <b>Pages</b> (Code and automation altında).", "Repo → <b>Settings</b> → left menu <b>Pages</b> (under Code and automation)."),
-      t("<b>Build and deployment → Source: Deploy from a branch</b>.", "<b>Build and deployment → Source: Deploy from a branch</b>."),
-      t("<b>Branch: main</b>, klasör: <b>/ (root)</b> → <b>Save</b>.", "<b>Branch: main</b>, folder: <b>/ (root)</b> → <b>Save</b>."),
-      t("1-2 dakika bekle, sayfayı yenile. Üstte “<i>Your site is live at https://KULLANICI_ADIN.github.io/REPO_ADI/</i>” yazar. (İlerlemeyi <b>Actions</b> sekmesinden de izleyebilirsin.)", "Wait 1–2 minutes and refresh. You'll see “<i>Your site is live at https://YOUR_USERNAME.github.io/REPO_NAME/</i>”. (You can also watch progress in the <b>Actions</b> tab.)"),
-      t("Sonraki güncellemeler için sadece <code>git push</code> yeter; site 1-2 dakikada kendini yeniler.", "For future updates just <code>git push</code>; the site refreshes within 1–2 minutes."),
-    ),
-  ],
-  expected: { text: t("<code>https://KULLANICI_ADIN.github.io/REPO_ADI/</code> adresi tarayıcıda sayfanı açıyor. 🎉", "<code>https://YOUR_USERNAME.github.io/REPO_NAME/</code> opens your page in the browser. 🎉") },
-  errors: [
-    { q: t("404 – There isn't a GitHub Pages site here", "404 – There isn't a GitHub Pages site here"), a: t("Birkaç dakika bekle. Dosya adı tam <code>index.html</code> mi (küçük harf)? Kök klasörde mi? Pages ayarında doğru dal seçili mi?", "Wait a few minutes. Is it exactly <code>index.html</code> (lowercase)? In the root? Is the right branch selected?") },
-    { q: t("Pages ayarında “Upgrade” yazıyor", "Pages settings say “Upgrade”"), a: t("Repo private. Public yap ya da public bir repo kullan.", "The repo is private. Make it public or use a public repo.") },
-    { q: t("Değişiklik sitede görünmüyor", "Changes don't show on the site"), a: t("1-2 dakika bekle, sonra önbelleği atlayarak yenile: <kbd>Ctrl</kbd>+<kbd>F5</kbd> (Windows) / <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>R</kbd> (Mac).", "Wait 1–2 minutes, then hard-refresh: <kbd>Ctrl</kbd>+<kbd>F5</kbd> (Windows) / <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>R</kbd> (Mac).") },
-  ],
-  check: [
-    t("Public bir repoya <code>index.html</code> koydum.", "I put an <code>index.html</code> in a public repo."),
-    t("Settings → Pages'ten yayını açtım.", "I enabled publishing in Settings → Pages."),
-    t("Sitemi <code>github.io</code> adresinde gördüm.", "I saw my site at its <code>github.io</code> address."),
-  ],
-},
 ];
 
 /* ---------- Komut özeti / cheat sheet ---------- */
@@ -2015,7 +1935,7 @@ const CHEAT = [
     ["git push -u origin dal", t("Dalı GitHub'a gönder", "Push a branch")],
     ["git branch -d dal", t("Birleşmiş dalı sil", "Delete a merged branch")],
     ["git merge --abort", t("Çakışmalı birleştirmeden vazgeç", "Abort a conflicted merge")],
-    ["git tag teslim-1", t("Teslim anına etiket koy", "Tag the submitted version")],
+    ["git tag v1.0", t("Bir sürümü etiketle (isteğe bağlı)", "Tag a version (optional)")],
   ]},
 ];
 
@@ -2183,7 +2103,7 @@ function renderBlocks(blocks) {
       case "diff": return diffBlock(b.code);
       case "note": return `<div class="box ${b.kind}"><div class="box-title">${L(b.title)}</div>${L(b.text)}</div>`;
       case "osp": return `<div class="card"><div style="margin-bottom:8px">${osTabs()}</div>${L(state.os === "win" ? b.win : b.mac)}</div>`;
-      case "details": return `<details class="alt"><summary>${L(b.title)}</summary><div>${renderBlocks(b.blocks)}</div></details>`;
+      case "details": return `<details class="alt${b.opt ? " opt" : ""}"><summary>${b.opt ? `<span class="badge">${ui("optional")}</span>` : ""}${L(b.title)}</summary><div>${renderBlocks(b.blocks)}</div></details>`;
       case "table": return `<div class="table-wrap"><table><thead><tr>${b.head.map((h) => `<th>${L(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${L(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
       default: return "";
     }
