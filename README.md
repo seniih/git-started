@@ -20,6 +20,8 @@
 - Kopyala butonları, beklenen çıktı ve "hata alırsan" kutuları / Copy buttons, expected output and troubleshooting boxes
 - Tik atılabilir kontrol listeleri, ilerleme çubuğu (localStorage) / Checklists and progress bar (localStorage)
 - Açık/koyu tema, mobil uyumlu / Light/dark theme, mobile-friendly
+- Arama: hata mesajını yapıştır, ilgili adımı bul (`/` kısayolu) / Search: paste an error message to find the right step (`/` shortcut)
+- Erişilebilirlik: 44px dokunma alanları, klavye ile gezinme, WCAG AA kontrast / Accessibility: 44px touch targets, keyboard navigation, WCAG AA contrast
 - Adımlara doğrudan link: `index.html#1-7` / Deep links to steps
 
 ## Çalıştırma / Run locally
